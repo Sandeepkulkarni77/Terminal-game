@@ -1,441 +1,578 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DevOps Incident Simulator | Sandeep</title>
-
-  <style>
-    :root {
-      --bg: #0d1117;
-      --panel: #161b22;
-      --border: #30363d;
-      --green: #3fb950;
-      --text: #c9d1d9;
-      --muted: #8b949e;
-      --red: #f85149;
-      --yellow: #d29922;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 24px;
-      display: grid;
-      place-items: center;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Courier New", monospace;
-    }
-
-    .terminal {
-      width: 100%;
-      max-width: 720px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 15px 50px #0005;
-    }
-
-    .header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 14px 18px;
-      background: #21262d;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-    }
-
-    .red { background: #ff5f56; }
-    .yellow { background: #ffbd2e; }
-    .green { background: #27c93f; }
-
-    .window-title {
-      margin-left: auto;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .content { padding: 26px; }
-
-    h1 {
-      margin-top: 0;
-      color: var(--green);
-      font-size: 24px;
-    }
-
-    .prompt { color: var(--green); }
-
-    .alert {
-      margin: 20px 0;
-      padding: 14px;
-      background: #0d1117;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--red);
-      border-radius: 6px;
-      line-height: 1.7;
-    }
-
-    .alert strong { color: var(--red); }
-
-    .stats {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin: 20px 0;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--muted);
-    }
-
-    .stats span { color: var(--green); }
-
-    .question {
-      font-size: 17px;
-      line-height: 1.6;
-      margin: 22px 0;
-    }
-
-    .options {
-      display: grid;
-      gap: 10px;
-    }
-
-    button {
-      font: inherit;
-      cursor: pointer;
-      border-radius: 6px;
-      padding: 13px 16px;
-      text-align: left;
-      transition: 0.15s;
-    }
-
-    .option {
-      background: #21262d;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .option:hover:not(:disabled) {
-      border-color: var(--green);
-      background: #1c2b23;
-    }
-
-    button:disabled { cursor: default; }
-
-    .option.correct {
-      border-color: var(--green);
-      background: #17351f;
-    }
-
-    .option.wrong {
-      border-color: var(--red);
-      background: #3d1e1e;
-    }
-
-    .feedback {
-      display: none;
-      margin-top: 20px;
-      padding: 16px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      line-height: 1.7;
-    }
-
-    .feedback strong { color: var(--green); }
-
-    .next, .restart {
-      display: none;
-      margin-top: 18px;
-      background: var(--green);
-      color: #0d1117;
-      border: none;
-      font-weight: bold;
-    }
-
-    .next { text-align: center; }
-
-    .results {
-      display: none;
-      text-align: center;
-      line-height: 1.8;
-    }
-
-    .results h2 { color: var(--green); }
-
-    .results .final-score {
-      font-size: 32px;
-      color: var(--green);
-    }
-
-    footer {
-      margin-top: 28px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.8;
-    }
-
-    footer strong { color: var(--green); }
-
-    @media (max-width: 500px) {
-      body { padding: 10px; }
-      .content { padding: 18px; }
-      h1 { font-size: 20px; }
-      .stats { font-size: 12px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escape the Haunted Forest</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #03060b; color: #e8edf4;
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  #hud {
+    position: fixed; inset: 0 0 auto 0; display: flex;
+    justify-content: space-between; gap: 12px; padding: 16px 20px;
+    pointer-events: none; text-shadow: 0 2px 8px #000;
+    font-size: 14px; letter-spacing: .04em;
+  }
+  .hudBox {
+    background: #050a10b8; border: 1px solid #71809644;
+    border-radius: 10px; padding: 9px 13px; backdrop-filter: blur(5px);
+  }
+  #soundBtn {
+    pointer-events: auto; cursor: pointer; color: #e8edf4;
+    background: #071019; border: 1px solid #71809666;
+    border-radius: 9px; padding: 8px 12px;
+  }
+  .overlay {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    padding: 20px; background: #02050ad0; backdrop-filter: blur(3px);
+    transition: opacity .65s ease;
+  }
+  .hidden { display: none !important; }
+  .panel {
+    width: min(720px, 100%); text-align: center; padding: clamp(22px, 5vw, 48px);
+    background: linear-gradient(160deg, #0b1420ee, #03070dee);
+    border: 1px solid #8da1b533; border-radius: 18px;
+    box-shadow: 0 0 70px #000b, inset 0 0 35px #17263844;
+  }
+  h1 {
+    margin: 0 0 14px; font-size: clamp(30px, 6vw, 56px);
+    line-height: 1.05; letter-spacing: .06em;
+    color: #e9edf4; text-shadow: 0 0 25px #a9c5ff33;
+  }
+  .subtitle { color: #b5c0ce; margin: 0 auto 24px; max-width: 520px; }
+  .controls {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px; max-width: 430px; margin: 20px auto 26px;
+    color: #aab7c7; font-size: 13px;
+  }
+  .controls span { border: 1px solid #65758b33; padding: 9px; border-radius: 7px; }
+  button.primary {
+    cursor: pointer; border: 1px solid #d7e2f0; border-radius: 10px;
+    padding: 14px 28px; background: #dce7f4; color: #071019;
+    font-weight: 800; letter-spacing: .08em; font-size: 15px;
+    box-shadow: 0 0 25px #b6d5ff22; transition: transform .15s, background .15s;
+  }
+  button.primary:hover { transform: translateY(-2px); background: white; }
+  .small { color: #7f8b9b; font-size: 12px; margin-top: 18px; }
+  #gameOver h1 { color: #e5b7bd; text-shadow: 0 0 25px #b21d3b55; }
+  #result { color: #b8c3d0; margin: 18px 0 26px; line-height: 1.8; }
+  @media (max-width: 520px) {
+    #hud { padding: 10px; font-size: 12px; }
+    .hudBox { padding: 7px 9px; }
+    .controls { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
-
 <body>
-  <main class="terminal">
-    <div class="header">
-      <span class="dot red"></span>
-      <span class="dot yellow"></span>
-      <span class="dot green"></span>
-      <span class="window-title">sandeep@github: ~/incident-simulator</span>
+<canvas id="game" aria-label="Escape the Haunted Forest game"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hudBox">TIME <strong id="time">0.0s</strong> &nbsp; DISTANCE <strong id="distance">0m</strong></div>
+  <div class="hudBox">GHOST GAP <strong id="gap">—</strong></div>
+  <button id="soundBtn" aria-label="Toggle sound">Sound: Off</button>
+</div>
+
+<div id="startScreen" class="overlay">
+  <div class="panel">
+    <h1>ESCAPE THE<br>HAUNTED FOREST</h1>
+    <p class="subtitle">Something is following you. Keep running. Don't let it catch you.</p>
+    <div class="controls">
+      <span>↑ / ↓ &nbsp; Move forward / backward</span>
+      <span>← / → &nbsp; Move left / right</span>
+      <span>SPACE &nbsp; Jump over obstacles</span>
+      <span>Keep moving to hold the ghost back</span>
     </div>
+    <button class="primary" id="startBtn">START GAME</button>
+    <p class="small">A dark forest. One path out. Something is right behind you.</p>
+  </div>
+</div>
 
-    <div class="content">
-      <h1>⚡ DevOps Incident Simulator</h1>
+<div id="gameOver" class="overlay hidden">
+  <div class="panel">
+    <h1>YOU WERE CAUGHT</h1>
+    <p class="subtitle">The forest has gone quiet.</p>
+    <div id="result"></div>
+    <button class="primary" id="againBtn">PLAY AGAIN</button>
+  </div>
+</div>
 
-      <div class="prompt">sandeep@github:~$ ./incident-simulator.sh</div>
+<script>
+(() => {
+  "use strict";
 
-      <p>
-        Welcome, on-call engineer! Production is having a rough day.
-        Diagnose each incident and choose the best next action.
-      </p>
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const startScreen = document.getElementById("startScreen");
+  const gameOverScreen = document.getElementById("gameOver");
+  const hud = document.getElementById("hud");
+  const timeEl = document.getElementById("time");
+  const distanceEl = document.getElementById("distance");
+  const gapEl = document.getElementById("gap");
+  const soundBtn = document.getElementById("soundBtn");
 
-      <div class="stats">
-        <div>Incident: <span id="progress">1 / 5</span></div>
-        <div>Score: <span id="score">0</span> / 5</div>
-      </div>
+  let W = 0, H = 0, dpr = 1;
+  let state = "title";
+  let lastTime = 0, elapsed = 0, distance = 0;
+  let worldSpeed = 0, ghostGap = 250, shake = 0;
+  let trees = [], obstacles = [], particles = [], fog = [];
+  let spawnDistance = 0, obstacleDistance = 0;
+  let audioCtx = null, soundOn = false, windNode = null, windGain = null;
+  const keys = new Set();
 
-      <section id="game">
-        <div class="alert">
-          <strong id="alertTitle">🚨 ALERT</strong>
-          <div id="alertDetails"></div>
-        </div>
+  const player = {
+    x: 0, y: 0, vx: 0, vy: 0, jump: 0, jumpV: 0,
+    runTime: 0, hitFlash: 0, radius: 17
+  };
+  const ghost = { x: 0, y: 0, wobble: 0, particles: [] };
 
-        <div class="question" id="question"></div>
-        <div class="options" id="options"></div>
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!player.x) resetPositions();
+    draw();
+  }
+  window.addEventListener("resize", resize);
 
-        <div class="feedback" id="feedback" aria-live="polite"></div>
+  function resetPositions() {
+    player.x = W * 0.5;
+    player.y = H * 0.72;
+    player.vx = player.vy = player.jump = player.jumpV = 0;
+    player.runTime = 0;
+    ghost.x = W * 0.5;
+    ghost.y = H * 0.91;
+  }
 
-        <button class="next" id="nextBtn">Next Incident →</button>
-      </section>
+  function rand(a, b) { return a + Math.random() * (b - a); }
 
-      <section class="results" id="results">
-        <h2>🏁 Incident Response Complete!</h2>
-        <p>Your final score:</p>
-        <div class="final-score" id="finalScore"></div>
-        <p id="resultMessage"></p>
-        <button class="restart" id="restartBtn">↻ Play Again</button>
-      </section>
-
-      <footer>
-        Built by <strong>Sandeep ⚡</strong><br>
-        Learn. Troubleshoot. Automate.
-      </footer>
-    </div>
-  </main>
-
-  <script>
-    const incidents = [
-      {
-        title: "🚨 INCIDENT 01 — Linux Disk Full",
-        details: "API server is down. Disk usage: 100%.",
-        question: "What is the best first step to investigate?",
-        options: [
-          "Immediately reboot the server",
-          "Run df -h to identify full filesystems",
-          "Delete all files in /var/log",
-          "Increase CPU allocation"
-        ],
-        answer: 1,
-        explanation: "df -h identifies which filesystem is full. Then use du -sh to investigate large directories. Avoid blindly deleting logs, which may remove useful evidence."
-      },
-      {
-        title: "🚨 INCIDENT 02 — Kubernetes CrashLoopBackOff",
-        details: "A pod keeps restarting after deployment.",
-        question: "Which command is the best first step to inspect the failure?",
-        options: [
-          "kubectl delete namespace production",
-          "kubectl scale deployment app --replicas=0",
-          "kubectl logs <pod-name> --previous",
-          "kubectl get nodes -o wide"
-        ],
-        answer: 2,
-        explanation: "The --previous flag retrieves logs from the previous terminated container. This often reveals why the container crashed."
-      },
-      {
-        title: "🚨 INCIDENT 03 — AWS Private Instance",
-        details: "An EC2 instance in a private subnet cannot download software updates.",
-        question: "The instance needs outbound internet access but must remain private. What should you configure?",
-        options: [
-          "Attach a public IP to the instance",
-          "Configure a NAT Gateway in a public subnet and route traffic to it",
-          "Create an Internet Gateway route directly from the private subnet",
-          "Disable the security group"
-        ],
-        answer: 1,
-        explanation: "A NAT Gateway in a public subnet allows private instances to initiate outbound internet connections without being directly reachable from the internet. The private subnet needs a route to the NAT Gateway."
-      },
-      {
-        title: "🚨 INCIDENT 04 — HTTP 502 Bad Gateway",
-        details: "Nginx is running, but users receive HTTP 502.",
-        question: "What should you investigate first?",
-        options: [
-          "Whether the upstream application is running and reachable",
-          "Whether the domain name is registered",
-          "Whether the server has a graphical desktop",
-          "Whether the application has enough disk space for backups"
-        ],
-        answer: 0,
-        explanation: "A 502 often means the reverse proxy cannot get a valid response from its upstream. Check application health, listening ports, connectivity, and Nginx error logs."
-      },
-      {
-        title: "🚨 INCIDENT 05 — High CPU Usage",
-        details: "Production CPU usage has reached 98%. Response times are increasing.",
-        question: "What is the most appropriate first action?",
-        options: [
-          "Restart every service immediately",
-          "Increase the server size without investigation",
-          "Use top or ps to identify processes consuming CPU",
-          "Delete the application's database"
-        ],
-        answer: 2,
-        explanation: "Identify the process causing the load before making changes. Tools like top and ps help determine whether the issue is application-related, a runaway process, or another workload."
-      }
-    ];
-
-    let current = 0;
-    let score = 0;
-    let answered = false;
-
-    const progress = document.getElementById("progress");
-    const scoreDisplay = document.getElementById("score");
-    const alertTitle = document.getElementById("alertTitle");
-    const alertDetails = document.getElementById("alertDetails");
-    const question = document.getElementById("question");
-    const options = document.getElementById("options");
-    const feedback = document.getElementById("feedback");
-    const nextBtn = document.getElementById("nextBtn");
-    const game = document.getElementById("game");
-    const results = document.getElementById("results");
-
-    function loadIncident() {
-      answered = false;
-
-      const incident = incidents[current];
-
-      progress.textContent = `${current + 1} / ${incidents.length}`;
-      alertTitle.textContent = incident.title;
-      alertDetails.textContent = incident.details;
-      question.textContent = incident.question;
-
-      options.innerHTML = "";
-      feedback.style.display = "none";
-      nextBtn.style.display = "none";
-
-      incident.options.forEach((option, index) => {
-        const button = document.createElement("button");
-        button.className = "option";
-        button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
-        button.addEventListener("click", () => selectAnswer(index, button));
-        options.appendChild(button);
+  function seedForest() {
+    trees = [];
+    obstacles = [];
+    particles = [];
+    fog = [];
+    for (let i = 0; i < 100; i++) {
+      const side = Math.random() < .5 ? -1 : 1;
+      trees.push({
+        side, x: rand(.02, .42), y: Math.random(),
+        size: rand(.45, 1.5), layer: Math.random(),
+        hue: rand(205, 225)
       });
     }
+    for (let i = 0; i < 7; i++) {
+      fog.push({ x: rand(-100, W + 100), y: rand(0, H), r: rand(45, 150), v: rand(4, 18), a: rand(.025, .09) });
+    }
+  }
 
-    function selectAnswer(selected, selectedButton) {
-      if (answered) return;
-      answered = true;
+  function startGame() {
+    state = "playing";
+    elapsed = distance = 0;
+    worldSpeed = 175;
+    ghostGap = 265;
+    shake = 0;
+    spawnDistance = 0;
+    obstacleDistance = 0;
+    seedForest();
+    resetPositions();
+    startScreen.classList.add("hidden");
+    gameOverScreen.classList.add("hidden");
+    hud.classList.remove("hidden");
+    lastTime = performance.now();
+    if (soundOn) startAudio();
+    requestAnimationFrame(loop);
+  }
 
-      const incident = incidents[current];
-      const buttons = options.querySelectorAll("button");
+  function endGame() {
+    if (state !== "playing") return;
+    state = "over";
+    shake = 22;
+    stopAudio();
+    hud.classList.add("hidden");
+    document.getElementById("result").innerHTML =
+      `Survived: <strong>${elapsed.toFixed(1)} seconds</strong><br>` +
+      `Distance: <strong>${Math.floor(distance)} metres</strong>`;
+    gameOverScreen.classList.remove("hidden");
+  }
 
-      buttons.forEach((button, index) => {
-        button.disabled = true;
+  function spawnObstacle() {
+    const type = Math.random() < .5 ? "log" : "rock";
+    const x = rand(W * .28, W * .72);
+    obstacles.push({
+      type, x, y: -50, w: type === "log" ? rand(70, 115) : rand(35, 55),
+      h: type === "log" ? 24 : rand(30, 48), passed: false
+    });
+  }
 
-        if (index === incident.answer) {
-          button.classList.add("correct");
-        }
-      });
+  function update(dt) {
+    elapsed += dt;
+    const difficulty = Math.min(elapsed / 100, 1.6);
+    worldSpeed = 175 + difficulty * 75;
+    distance += worldSpeed * dt * .12;
 
-      if (selected === incident.answer) {
-        score++;
-        scoreDisplay.textContent = score;
-        feedback.innerHTML =
-          "<strong>✓ Correct!</strong><br>" + incident.explanation;
-      } else {
-        selectedButton.classList.add("wrong");
-        feedback.innerHTML =
-          "<strong>✗ Not quite.</strong><br>" + incident.explanation;
-      }
+    const up = keys.has("ArrowUp") || keys.has("w");
+    const down = keys.has("ArrowDown") || keys.has("s");
+    const left = keys.has("ArrowLeft") || keys.has("a");
+    const right = keys.has("ArrowRight") || keys.has("d");
+    const moving = up || down || left || right;
 
-      feedback.style.display = "block";
-      nextBtn.textContent =
-        current === incidents.length - 1
-          ? "View Results →"
-          : "Next Incident →";
-      nextBtn.style.display = "inline-block";
+    const targetVx = (right ? 1 : 0) - (left ? 1 : 0);
+    const targetVy = (down ? 1 : 0) - (up ? 1 : 0);
+    player.vx += (targetVx * 260 - player.vx) * Math.min(1, dt * 8);
+    player.vy += (targetVy * 210 - player.vy) * Math.min(1, dt * 8);
+    player.x += player.vx * dt;
+    player.y += player.vy * dt;
+    player.x = Math.max(W * .12, Math.min(W * .88, player.x));
+    player.y = Math.max(H * .36, Math.min(H * .84, player.y));
+
+    player.runTime += dt * (moving ? 12 : 5);
+    if (!moving) ghostGap -= dt * (90 + difficulty * 55);
+    else ghostGap += dt * (14 + (up ? 28 : 0) - (down ? 20 : 0));
+    ghostGap = Math.max(0, Math.min(350, ghostGap));
+
+    if (keys.has(" ") && player.jump <= 0) {
+      player.jump = 1;
+      player.jumpV = 470;
+      playTone(420, .08, "triangle");
+    }
+    if (player.jump > 0) {
+      player.jumpV -= 1050 * dt;
+      player.jump += player.jumpV * dt;
+      if (player.jump <= 0) { player.jump = 0; player.jumpV = 0; }
     }
 
-    nextBtn.addEventListener("click", () => {
-      current++;
-
-      if (current < incidents.length) {
-        loadIncident();
-      } else {
-        showResults();
-      }
-    });
-
-    function showResults() {
-      game.style.display = "none";
-      results.style.display = "block";
-
-      document.getElementById("finalScore").textContent =
-        `${score} / ${incidents.length}`;
-
-      let message;
-
-      if (score === 5) {
-        message = "Outstanding! Production is in safe hands. 🏆";
-      } else if (score >= 3) {
-        message = "Good work! Keep sharpening those troubleshooting skills.";
-      } else {
-        message = "Every incident is a learning opportunity. Try again!";
-      }
-
-      document.getElementById("resultMessage").textContent = message;
-      document.getElementById("restartBtn").style.display = "inline-block";
+    spawnDistance += worldSpeed * dt;
+    obstacleDistance += worldSpeed * dt;
+    if (obstacleDistance > Math.max(430, 700 - difficulty * 100)) {
+      obstacleDistance = 0;
+      spawnObstacle();
     }
 
-    document.getElementById("restartBtn").addEventListener("click", () => {
-      current = 0;
-      score = 0;
-      scoreDisplay.textContent = score;
-      game.style.display = "block";
-      results.style.display = "none";
-      loadIncident();
-    });
+    for (const o of obstacles) {
+      o.y += worldSpeed * dt;
+      const px = player.x, py = player.y - player.jump * .45;
+      const hit = Math.abs(px - o.x) < o.w * .48 + 13 &&
+                  Math.abs(py - o.y) < o.h * .5 + 15;
+      if (hit && player.jump < 25) {
+        player.hitFlash = .25;
+        ghostGap -= 100 * dt;
+      }
+      if (!o.passed && o.y > player.y + 40) {
+        o.passed = true;
+        ghostGap += 18;
+      }
+    }
+    obstacles = obstacles.filter(o => o.y < H + 100);
 
-    loadIncident();
-  </script>
+    for (const t of trees) {
+      t.y += worldSpeed * dt * (.45 + t.layer * .7);
+      if (t.y > H + 100) { t.y = -rand(30, 300); t.x = rand(.02, .42); t.size = rand(.45, 1.5); }
+    }
+    for (const f of fog) {
+      f.x += f.v * dt;
+      if (f.x > W + f.r) f.x = -f.r;
+    }
+
+    ghost.x += (player.x - ghost.x) * Math.min(1, dt * 1.7);
+    ghost.y = player.y + ghostGap;
+    ghost.wobble += dt * 3;
+    if (Math.random() < .5) {
+      ghost.particles.push({ x: ghost.x + rand(-25, 25), y: ghost.y + rand(0, 30), life: rand(.3, .9), r: rand(2, 7) });
+    }
+    for (const p of ghost.particles) { p.y += 25 * dt; p.life -= dt; }
+    ghost.particles = ghost.particles.filter(p => p.life > 0);
+
+    player.hitFlash = Math.max(0, player.hitFlash - dt);
+    shake = Math.max(0, shake - dt * 20);
+
+    if (ghostGap < 25) endGame();
+
+    timeEl.textContent = elapsed.toFixed(1) + "s";
+    distanceEl.textContent = Math.floor(distance) + "m";
+    gapEl.textContent = Math.max(0, Math.floor(ghostGap)) + "m";
+  }
+
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+    drawSky();
+    drawForest();
+    drawPath();
+    drawObstacles();
+    drawGhost();
+    drawPlayer();
+    drawAtmosphere();
+    ctx.restore();
+    if (state === "over") {
+      ctx.fillStyle = "#39071322";
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function drawSky() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#03060e");
+    g.addColorStop(.55, "#101a27");
+    g.addColorStop(1, "#080d13");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // Moon drifts slowly across the upper-right sky.
+    const moonX = W * (.78 + .06 * Math.sin(elapsed * .025));
+    const moonY = H * .16;
+    const glow = ctx.createRadialGradient(moonX, moonY, 5, moonX, moonY, H * .19);
+    glow.addColorStop(0, "#dbe7f455"); glow.addColorStop(1, "#b7cce000");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#d7e0e6"; ctx.beginPath(); ctx.arc(moonX, moonY, Math.min(W, H) * .055, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#aab9c6"; ctx.globalAlpha = .22;
+    ctx.beginPath(); ctx.arc(moonX - 10, moonY - 5, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(moonX + 12, moonY + 10, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawTree(x, y, size, side, alpha = 1) {
+    const scale = size * (0.4 + Math.max(0, y / H) * 1.25);
+    const trunkH = 90 * scale, trunkW = 18 * scale;
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#080d12";
+    ctx.beginPath();
+    ctx.moveTo(x - trunkW / 2, y); ctx.lineTo(x + trunkW / 2, y);
+    ctx.lineTo(x + trunkW * .35, y - trunkH); ctx.lineTo(x - trunkW * .2, y - trunkH);
+    ctx.closePath(); ctx.fill();
+
+    for (let i = 0; i < 3; i++) {
+      const yy = y - trunkH * (.35 + i * .22);
+      const width = trunkH * (.48 - i * .06);
+      ctx.fillStyle = i === 1 ? "#0b151b" : "#091117";
+      ctx.beginPath();
+      ctx.moveTo(x, yy - trunkH * .65);
+      ctx.lineTo(x - width, yy + trunkH * .2);
+      ctx.lineTo(x + width, yy + trunkH * .2);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawForest() {
+    // Distant silhouettes.
+    for (let i = 0; i < 24; i++) {
+      const x = (i / 23) * W;
+      drawTree(x, H * .53 + Math.sin(i * 2) * 25, .55, i % 2 ? 1 : -1, .45);
+    }
+    trees.sort((a, b) => a.y - b.y);
+    for (const t of trees) {
+      const x = t.side < 0 ? t.x * W : W - t.x * W;
+      drawTree(x, t.y, t.size, t.side, .9);
+    }
+  }
+
+  function drawPath() {
+    const horizon = H * .35;
+    ctx.fillStyle = "#0b1117";
+    ctx.beginPath();
+    ctx.moveTo(W * .44, horizon); ctx.lineTo(W * .56, horizon);
+    ctx.lineTo(W * 1.2, H); ctx.lineTo(-W * .2, H);
+    ctx.closePath(); ctx.fill();
+
+    // Faint track lines and moving ground streaks.
+    ctx.strokeStyle = "#34414c55"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(W * .44, horizon); ctx.lineTo(-W * .1, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W * .56, horizon); ctx.lineTo(W * 1.1, H); ctx.stroke();
+    for (let i = 0; i < 15; i++) {
+      const p = ((i / 15 + (elapsed * .35) % 1) % 1);
+      const y = horizon + p * (H - horizon);
+      const width = p * W * .5;
+      ctx.strokeStyle = `rgba(110,130,145,${.02 + p * .08})`;
+      ctx.beginPath(); ctx.moveTo(W / 2 - width, y); ctx.lineTo(W / 2 + width, y); ctx.stroke();
+    }
+  }
+
+  function drawObstacles() {
+    for (const o of obstacles) {
+      ctx.save(); ctx.translate(o.x, o.y);
+      if (o.type === "log") {
+        ctx.fillStyle = "#241b1a"; ctx.strokeStyle = "#49302a"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-o.w / 2, -o.h / 2, o.w, o.h, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#6c4938"; ctx.beginPath(); ctx.ellipse(-o.w / 2 + 6, 0, 7, o.h / 2 - 2, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = "#202a30"; ctx.strokeStyle = "#3a4850"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-o.w / 2, o.h / 2); ctx.lineTo(-o.w * .35, -o.h * .3);
+        ctx.lineTo(0, -o.h / 2); ctx.lineTo(o.w * .45, -o.h * .1); ctx.lineTo(o.w / 2, o.h / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawGhost() {
+    const x = ghost.x, y = ghost.y + Math.sin(ghost.wobble) * 7;
+    for (const p of ghost.particles) {
+      ctx.globalAlpha = Math.max(0, p.life) * .2;
+      ctx.fillStyle = "#b9d9e8";
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    const glow = ctx.createRadialGradient(x, y, 5, x, y, 95);
+    glow.addColorStop(0, "#a8d8ed55"); glow.addColorStop(1, "#a8d8ed00");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, 95, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#b8c9d4";
+    ctx.beginPath();
+    ctx.moveTo(x - 34, y + 45);
+    ctx.quadraticCurveTo(x - 45, y + 4, x - 24, y - 28);
+    ctx.quadraticCurveTo(x, y - 57, x + 24, y - 28);
+    ctx.quadraticCurveTo(x + 45, y + 4, x + 34, y + 45);
+    ctx.lineTo(x + 19, y + 32); ctx.lineTo(x + 6, y + 48);
+    ctx.lineTo(x - 8, y + 32); ctx.lineTo(x - 22, y + 46);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = "#111923";
+    ctx.beginPath(); ctx.ellipse(x - 12, y - 12, 5, 9, -.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + 12, y - 12, 5, 9, .2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e6f8ff";
+    ctx.beginPath(); ctx.arc(x - 12, y - 13, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 12, y - 13, 2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawPlayer() {
+    const x = player.x, y = player.y - player.jump * .45;
+    const bob = Math.sin(player.runTime) * 3;
+    ctx.save(); ctx.translate(x, y + bob);
+    if (player.hitFlash > 0) ctx.globalAlpha = .5 + Math.sin(elapsed * 50) * .4;
+
+    // Shadow and jump silhouette.
+    ctx.fillStyle = "#0009"; ctx.beginPath();
+    ctx.ellipse(0, 22 + player.jump * .35, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Legs animate in opposite directions.
+    const leg = Math.sin(player.runTime) * 10;
+    ctx.strokeStyle = "#101722"; ctx.lineWidth = 9; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-5, 10); ctx.lineTo(-8 + leg, 27); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(5, 10); ctx.lineTo(8 - leg, 27); ctx.stroke();
+
+    // Jacket/body.
+    ctx.fillStyle = "#26394b";
+    ctx.beginPath(); ctx.roundRect(-12, -10, 24, 26, 7); ctx.fill();
+    ctx.fillStyle = "#a4b2bd";
+    ctx.beginPath(); ctx.arc(0, -20, 12, 0, Math.PI * 2); ctx.fill();
+
+    // Hair, frightened eyes, mouth.
+    ctx.fillStyle = "#17202a";
+    ctx.beginPath(); ctx.arc(0, -24, 12, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-11, -25, 22, 5);
+    ctx.fillStyle = "#10151c";
+    ctx.beginPath(); ctx.arc(-4, -20, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(4, -20, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#4b1d26"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, -13, 3, 0, Math.PI); ctx.stroke();
+
+    // Arms swing.
+    ctx.strokeStyle = "#26394b"; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(-10, -5); ctx.lineTo(-18 - leg * .4, 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10, -5); ctx.lineTo(18 + leg * .4, 6); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawAtmosphere() {
+    // Drifting fog banks.
+    for (const f of fog) {
+      const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+      grad.addColorStop(0, `rgba(155,174,190,${f.a})`);
+      grad.addColorStop(1, "rgba(155,174,190,0)");
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Floating motes.
+    for (let i = 0; i < 35; i++) {
+      const x = (i * 97 + elapsed * (8 + i % 5)) % W;
+      const y = (i * 173 + elapsed * (12 + i % 7)) % H;
+      ctx.fillStyle = i % 6 === 0 ? "#b6c7d955" : "#7f99a533";
+      ctx.fillRect(x, y, 2, 2);
+    }
+
+    // Dark vignette.
+    const vignette = ctx.createRadialGradient(W / 2, H / 2, H * .15, W / 2, H / 2, W * .72);
+    vignette.addColorStop(0, "#00000000");
+    vignette.addColorStop(1, "#00050be0");
+    ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+  }
+
+  function loop(now) {
+    if (state !== "playing") { draw(); return; }
+    const dt = Math.min((now - lastTime) / 1000, .04);
+    lastTime = now;
+    update(dt);
+    draw();
+    if (state === "playing") requestAnimationFrame(loop);
+  }
+
+  function keyName(e) {
+    if (e.code === "Space") return " ";
+    return e.key;
+  }
+  window.addEventListener("keydown", e => {
+    const k = keyName(e);
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(k)) e.preventDefault();
+    keys.add(k);
+    if (k === " " && state === "playing") e.preventDefault();
+  });
+  window.addEventListener("keyup", e => keys.delete(keyName(e)));
+  window.addEventListener("blur", () => keys.clear());
+
+  function startAudio() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (windNode) return;
+      windNode = audioCtx.createOscillator();
+      windGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass"; filter.frequency.value = 240;
+      windNode.type = "sawtooth"; windNode.frequency.value = 48;
+      windGain.gain.value = .025;
+      windNode.connect(filter); filter.connect(windGain); windGain.connect(audioCtx.destination);
+      windNode.start();
+    } catch (_) { /* Audio is optional; gameplay still works. */ }
+  }
+  function stopAudio() {
+    if (windNode) {
+      try { windNode.stop(); windNode.disconnect(); windGain.disconnect(); } catch (_) {}
+      windNode = windGain = null;
+    }
+  }
+  function playTone(freq, duration, type = "sine") {
+    if (!soundOn || !audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + duration);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = "Sound: " + (soundOn ? "On" : "Off");
+    if (soundOn && state === "playing") startAudio();
+    else stopAudio();
+  });
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("againBtn").addEventListener("click", startGame);
+
+  // Initial title-screen forest ambience.
+  resize();
+  seedForest();
+  draw();
+})();
+</script>
 </body>
 </html>
