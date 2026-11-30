@@ -2,445 +2,316 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Whispers in the Dark</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haunted House Escape</title>
 <style>
-  :root {
-    --red: #e02b43;
-    --deep-red: #741323;
-    --black: #070609;
-    --panel: #130b10;
-    --text: #f3e9ec;
-    --muted: #b7a4ab;
-  }
-
   * { box-sizing: border-box; }
-
-  html, body {
-    margin: 0;
-    min-height: 100%;
-    background: var(--black);
-    color: var(--text);
-    font-family: Georgia, "Times New Roman", serif;
-  }
-
   body {
+    margin: 0;
     min-height: 100vh;
+    background: #08070d;
+    color: #f4eeee;
+    font-family: system-ui, sans-serif;
     display: grid;
     place-items: center;
-    overflow-x: hidden;
-    background:
-      radial-gradient(ellipse at 50% 15%, #3b0b18 0%, transparent 42%),
-      linear-gradient(160deg, #080609, #16070d 55%, #050407);
+    padding: 20px;
   }
-
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    opacity: .3;
-    background:
-      repeating-linear-gradient(90deg, transparent 0 70px, #000 71px 74px),
-      linear-gradient(transparent 60%, #000);
+  .game { width: min(760px, 100%); text-align: center; }
+  h1 { color: #ff4545; margin: 0 0 6px; letter-spacing: 2px; }
+  .subtitle { color: #aaa; margin: 0 0 14px; }
+  .hud {
+    display: flex; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; margin: 10px 0; color: #ddd;
   }
-
-  .game {
-    position: relative;
-    width: min(900px, calc(100% - 28px));
-    margin: 28px auto;
-    padding: clamp(20px, 4vw, 42px);
-    border: 1px solid #6f1b2c;
-    background: linear-gradient(145deg, #170b11ee, #080609f5);
-    box-shadow: 0 0 50px #a20d2a24, inset 0 0 40px #0008;
-    text-align: center;
+  canvas {
+    width: 100%; max-width: 720px; aspect-ratio: 15 / 11;
+    background: #111018; border: 2px solid #542b38;
+    border-radius: 8px; image-rendering: pixelated;
   }
-
-  .eyebrow {
-    color: #d84b60;
-    font: 700 .75rem/1.5 system-ui, sans-serif;
-    letter-spacing: .28em;
-    text-transform: uppercase;
-  }
-
-  h1 {
-    margin: 8px 0 10px;
-    color: #f5e9ec;
-    font-size: clamp(2rem, 6vw, 4rem);
-    letter-spacing: .08em;
-    text-shadow: 0 0 22px #c018382e;
-  }
-
-  .intro {
-    max-width: 620px;
-    margin: 0 auto 24px;
-    color: var(--muted);
-    line-height: 1.65;
-  }
-
-  .topline {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-    color: #c9b5bc;
-    font: 700 .8rem system-ui, sans-serif;
-    letter-spacing: .08em;
-  }
-
-  .hearts { color: var(--red); letter-spacing: .18em; }
-
-  .ghost-area {
-    position: relative;
-    height: 155px;
-    margin: 0 auto 20px;
-    overflow: hidden;
-    border: 1px solid #4a1724;
-    background:
-      radial-gradient(ellipse at 50% 100%, #58101e66, transparent 65%),
-      linear-gradient(#10070c, #080609);
-  }
-
-  .ghost {
-    position: absolute;
-    left: 50%;
-    bottom: 5px;
-    transform: translateX(-50%);
-    font-size: 90px;
-    line-height: 1;
-    filter: drop-shadow(0 0 18px #e21d43a0);
-    transition: transform .35s, filter .35s;
-    animation: float 3s ease-in-out infinite;
-  }
-
-  .ghost.laugh {
-    animation: laugh .28s ease-in-out 4;
-    filter: drop-shadow(0 0 28px #ff173e);
-  }
-
-  .ghost.caught {
-    filter: drop-shadow(0 0 40px #ff173e);
-    transform: translateX(-50%) scale(1.3);
-  }
-
-  @keyframes float {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -9px; }
-  }
-
-  @keyframes laugh {
-    0%, 100% { rotate: 0deg; }
-    25% { rotate: -8deg; }
-    75% { rotate: 8deg; }
-  }
-
-  .progress {
-    height: 5px;
-    margin: 0 0 24px;
-    background: #2b1119;
-  }
-
-  .progress-fill {
-    width: 0%;
-    height: 100%;
-    background: linear-gradient(90deg, #751124, #ed2c4b);
-    transition: width .35s;
-  }
-
-  .riddle {
-    min-height: 115px;
-    display: grid;
-    place-items: center;
-    margin: 0 auto 20px;
-    max-width: 700px;
-    color: #f1e5e9;
-    font-size: clamp(1.15rem, 2.8vw, 1.65rem);
-    line-height: 1.55;
-  }
-
-  .answers {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    max-width: 700px;
-    margin: 0 auto;
-  }
-
+  .message { min-height: 28px; color: #ffb3b3; margin: 10px 0; }
   button {
-    font: inherit;
-    cursor: pointer;
+    background: #8e1d2c; color: white; border: 0; border-radius: 6px;
+    padding: 10px 18px; font-size: 15px; cursor: pointer;
   }
-
-  .answer, .main-button {
-    border: 1px solid #702033;
-    background: linear-gradient(135deg, #210c14, #10080d);
-    color: #f2e6e9;
-    padding: 15px 18px;
-    transition: background .18s, border-color .18s, transform .18s;
-  }
-
-  .answer:hover:not(:disabled), .main-button:hover {
-    border-color: #ed5369;
-    background: #3b101d;
-    transform: translateY(-2px);
-  }
-
-  .answer:disabled {
-    cursor: default;
-    opacity: .65;
-  }
-
-  .feedback {
-    min-height: 58px;
-    padding: 18px 8px 0;
-    color: #c8aab3;
-    line-height: 1.5;
-  }
-
-  .feedback.bad { color: #ff536c; }
-  .feedback.good { color: #e5c5cd; }
-
-  .main-button {
-    margin-top: 16px;
-    min-width: 190px;
-    font-weight: 700;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-  }
-
-  .hidden { display: none !important; }
-
-  .ending h2 {
-    color: #f1e4e8;
-    font-size: clamp(2rem, 5vw, 3.4rem);
-    letter-spacing: .12em;
-  }
-
-  .ending p {
-    color: var(--muted);
-    line-height: 1.7;
-  }
-
-  .footer {
-    margin-top: 24px;
-    color: #715963;
-    font: .72rem system-ui, sans-serif;
-    letter-spacing: .12em;
-  }
-
-  @media (max-width: 560px) {
-    .answers { grid-template-columns: 1fr; }
-    .ghost-area { height: 125px; }
-    .ghost { font-size: 72px; }
-    .riddle { min-height: 130px; }
-  }
+  button:hover { background: #b82c40; }
+  .help { color: #aaa; font-size: 13px; line-height: 1.6; margin-top: 12px; }
 </style>
 </head>
 <body>
-<main class="game">
-  <div class="eyebrow">A game of nerve and reason</div>
-  <h1>WHISPERS IN THE DARK</h1>
-  <p class="intro">
-    A ghost blocks your path through the abandoned forest.
-    Solve its riddles to pass. You have three chances.
-    Each wrong answer brings it closer.
-  </p>
-
-  <section id="playScreen">
-    <div class="topline">
-      <span id="puzzleCount">RIDDLE 1 / 8</span>
-      <span>CHANCES: <span id="hearts" class="hearts">♥ ♥ ♥</span></span>
-    </div>
-
-    <div class="ghost-area">
-      <div id="ghost" class="ghost" aria-label="Ghost">👻</div>
-    </div>
-
-    <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
-
-    <div id="riddle" class="riddle"></div>
-    <div id="answers" class="answers"></div>
-    <div id="feedback" class="feedback" aria-live="polite"></div>
-    <button id="nextButton" class="main-button hidden">Next Riddle</button>
-  </section>
-
-  <section id="ending" class="ending hidden">
-    <div class="eyebrow" id="endingEyebrow">The forest is silent</div>
-    <h2 id="endingTitle">YOU ESCAPED</h2>
-    <p id="endingText"></p>
-    <button id="restartButton" class="main-button">Play Again</button>
-  </section>
-
-  <div class="footer">THINK CLEARLY. THE DARKNESS IS LISTENING.</div>
-</main>
+<div class="game">
+  <h1>HAUNTED HOUSE ESCAPE</h1>
+  <p class="subtitle">Find the key. Steal the treasure. Don’t let it catch you.</p>
+  <div class="hud">
+    <span id="items">💎 Treasure: 0/3　🗝️ Key: No</span>
+    <span id="status">👻 The ghost is somewhere in the house...</span>
+  </div>
+  <canvas id="game" width="750" height="550"></canvas>
+  <div class="message" id="message">Find 3 treasures and the key, then reach the exit!</div>
+  <button onclick="startGame()">Play Again</button>
+  <div class="help">
+    Move: WASD or arrow keys · Hide / emerge: E<br>
+    Closets and beds keep you safe while you’re hidden. The ghost keeps searching!
+  </div>
+</div>
 
 <script>
-(() => {
-  const riddles = [
-    {
-      q: "A prisoner is told: “If you speak a lie, you will be hanged. If you speak the truth, you will be drowned.” What can he say to make the guards unable to carry out either punishment without contradicting their rule?",
-      a: ["“You will hang me.”", "“I will be drowned.”", "“I am already dead.”", "“You cannot punish me.”"],
-      correct: 0,
-      explain: "If they hang him, he spoke the truth and should be drowned. If they drown him, he lied and should be hanged."
-    },
-    {
-      q: "Three boxes are labelled APPLES, ORANGES, and MIXED. Every label is wrong. You may take one fruit from one box. Which box should you choose to identify all three?",
-      a: ["The box labelled APPLES", "The box labelled ORANGES", "The box labelled MIXED", "Any box; it makes no difference"],
-      correct: 2,
-      explain: "The MIXED label is wrong, so that box contains only one fruit type. The fruit you draw identifies it, and the other two follow from the wrong labels."
-    },
-    {
-      q: "A clock takes 5 seconds to strike 6 times. Assuming equal time between strikes, how long does it take to strike 12 times?",
-      a: ["10 seconds", "11 seconds", "12 seconds", "15 seconds"],
-      correct: 1,
-      explain: "Six strikes have five intervals. Twelve strikes have eleven intervals, so the answer is 11 seconds."
-    },
-    {
-      q: "You have two ropes. Each takes exactly one hour to burn, but they burn unevenly. How can you measure exactly 45 minutes?",
-      a: ["Light one rope at both ends and the other at one end; when the first finishes, light the other end of the second", "Light both ropes at one end and wait half an hour", "Cut one rope in half, then burn it", "It is impossible"],
-      correct: 0,
-      explain: "The first rope finishes in 30 minutes. The second then has 30 minutes of burn-time left; lighting its other end makes it finish in 15 more minutes."
-    },
-    {
-      q: "A number has two digits. Its digits add to 9. Reversing the digits makes the number 27 greater. What is the number?",
-      a: ["36", "45", "54", "63"],
-      correct: 3,
-      explain: "63 reversed is 36, not greater. 36 reversed is 63, which is 27 greater, and its digits add to 9. The number is 36."
-    },
-    {
-      q: "You are outside a closed room with three switches. One switch controls a bulb inside. You may enter the room only once. How can you identify the correct switch, if the bulb gets warm?",
-      a: ["Turn each switch on briefly, then enter", "Turn one on for a while, turn it off, turn another on, then enter", "Turn all switches on, then enter", "You cannot identify it"],
-      correct: 1,
-      explain: "The lit bulb belongs to the second switch. A warm, unlit bulb belongs to the first. A cold, unlit bulb belongs to the third."
-    },
-    {
-      q: "A farmer must cross a river with a fox, a chicken, and grain. The boat carries the farmer and only one item. Left alone, the fox eats the chicken, and the chicken eats the grain. What is the minimum number of one-way crossings?",
-      a: ["5", "7", "9", "11"],
-      correct: 1,
-      explain: "Take chicken over, return alone, take fox over, bring chicken back, take grain over, return alone, then take chicken over: 7 crossings."
-    },
-    {
-      q: "A room has no windows or doors. Inside are a table and a mirror. How do you get out?",
-      a: ["Break the mirror, see what you saw, take the saw and cut the table in half; two halves make a whole, and climb out", "Wait until someone opens it", "There is no solution", "Use the mirror to signal for help"],
-      correct: 0,
-      explain: "It is a wordplay riddle: see what you saw, use the saw, two halves make a whole, then climb out."
-    }
-  ];
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const messageEl = document.getElementById("message");
+const itemsEl = document.getElementById("items");
+const statusEl = document.getElementById("status");
 
-  const playScreen = document.getElementById("playScreen");
-  const ending = document.getElementById("ending");
-  const riddleEl = document.getElementById("riddle");
-  const answersEl = document.getElementById("answers");
-  const feedbackEl = document.getElementById("feedback");
-  const ghostEl = document.getElementById("ghost");
-  const heartsEl = document.getElementById("hearts");
-  const puzzleCountEl = document.getElementById("puzzleCount");
-  const progressFill = document.getElementById("progressFill");
-  const nextButton = document.getElementById("nextButton");
+const COLS = 15, ROWS = 11, SIZE = 50;
+let map, player, ghost, treasures, keyItem, exit, hidingSpots;
+let gameOver = false, won = false, hidden = false;
+let ghostTick = 0, moveTick = 0;
 
-  let index = 0;
-  let chances = 3;
-  let answered = false;
-  let wrongOnCurrent = 0;
+const dirs = [
+  {x: 0, y: -1}, {x: 0, y: 1},
+  {x: -1, y: 0}, {x: 1, y: 0}
+];
 
-  function renderRiddle() {
-    answered = false;
-    wrongOnCurrent = 0;
-    const item = riddles[index];
+function rand(n) { return Math.floor(Math.random() * n); }
+function same(a, b) { return a.x === b.x && a.y === b.y; }
 
-    puzzleCountEl.textContent = `RIDDLE ${index + 1} / ${riddles.length}`;
-    heartsEl.textContent = "♥ ".repeat(chances).trim();
-    progressFill.style.width = `${(index / riddles.length) * 100}%`;
-    riddleEl.textContent = item.q;
-    feedbackEl.textContent = "";
-    feedbackEl.className = "feedback";
-    nextButton.classList.add("hidden");
-    ghostEl.className = "ghost";
-    answersEl.innerHTML = "";
+function startGame() {
+  map = Array.from({length: ROWS}, () => Array(COLS).fill(0));
+  // Outer walls
+  for (let y = 0; y < ROWS; y++)
+    for (let x = 0; x < COLS; x++)
+      if (!x || !y || x === COLS - 1 || y === ROWS - 1) map[y][x] = 1;
 
-    item.a.forEach((answer, i) => {
-      const button = document.createElement("button");
-      button.className = "answer";
-      button.textContent = `${String.fromCharCode(65 + i)}. ${answer}`;
-      button.addEventListener("click", () => chooseAnswer(i, button));
-      answersEl.appendChild(button);
-    });
+  // Random furniture/walls
+  for (let i = 0; i < 18; i++) {
+    const x = 1 + rand(COLS - 2), y = 1 + rand(ROWS - 2);
+    if ((x === 1 && y === 1) || (x === COLS - 2 && y === ROWS - 2)) continue;
+    map[y][x] = 1;
   }
 
-  function chooseAnswer(choice, button) {
-    if (answered) return;
+  // Ensure a clear starting area and exit area
+  map[1][1] = 0;
+  map[1][2] = 0;
+  map[2][1] = 0;
+  map[ROWS - 2][COLS - 2] = 0;
 
-    const item = riddles[index];
-    if (choice === item.correct) {
-      answered = true;
-      [...answersEl.children].forEach(b => b.disabled = true);
-      button.style.borderColor = "#c5a0aa";
-      button.style.background = "#24131b";
-      feedbackEl.className = "feedback good";
-      feedbackEl.textContent = `Correct. ${item.explain}`;
-      ghostEl.style.transform = "translateX(-50%) translateY(20px) scale(.85)";
-      nextButton.textContent = index === riddles.length - 1 ? "Escape the Forest" : "Next Riddle";
-      nextButton.classList.remove("hidden");
-      progressFill.style.width = `${((index + 1) / riddles.length) * 100}%`;
-      return;
+  player = {x: 1, y: 1};
+  ghost = {x: COLS - 2, y: 1};
+  exit = {x: COLS - 2, y: ROWS - 2};
+  treasures = [];
+  keyItem = null;
+  hidingSpots = [];
+
+  const used = [player, ghost, exit];
+
+  function freeSpot() {
+    for (let tries = 0; tries < 500; tries++) {
+      const p = {x: 1 + rand(COLS - 2), y: 1 + rand(ROWS - 2)};
+      if (map[p.y][p.x] === 0 && !used.some(q => same(q, p))) {
+        used.push(p);
+        return p;
+      }
     }
+    return {x: 2, y: 2};
+  }
 
-    chances--;
-    wrongOnCurrent++;
-    heartsEl.textContent = "♥ ".repeat(chances).trim();
-    ghostEl.classList.remove("laugh");
-    void ghostEl.offsetWidth;
-    ghostEl.classList.add("laugh");
-    ghostEl.style.transform = `translateX(-50%) translateY(-${wrongOnCurrent * 7}px) scale(${1 + wrongOnCurrent * .08})`;
+  for (let i = 0; i < 3; i++) treasures.push(freeSpot());
+  keyItem = freeSpot();
+  for (let i = 0; i < 5; i++) hidingSpots.push(freeSpot());
 
-    feedbackEl.className = "feedback bad";
-    feedbackEl.textContent = chances > 0
-      ? "Wrong answer… the ghost laughs and moves closer. Try again."
-      : "The ghost has caught you.";
+  gameOver = false;
+  won = false;
+  hidden = false;
+  ghostTick = 0;
+  moveTick = 0;
+  messageEl.textContent = "Find 3 treasures and the key, then reach the exit!";
+  updateHUD();
+  draw();
+}
 
-    button.disabled = true;
+function walkable(x, y) {
+  return x >= 0 && y >= 0 && x < COLS && y < ROWS && map[y][x] === 0;
+}
 
-    if (chances <= 0) {
-      answered = true;
-      [...answersEl.children].forEach(b => b.disabled = true);
-      setTimeout(() => showEnding(false), 900);
+function movePlayer(dx, dy) {
+  if (gameOver || hidden) return;
+  const nx = player.x + dx, ny = player.y + dy;
+  if (!walkable(nx, ny)) {
+    messageEl.textContent = "You bump into something in the darkness.";
+    return;
+  }
+  player.x = nx;
+  player.y = ny;
+  collectItems();
+  moveTick++;
+  if (moveTick % 2 === 0) moveGhost();
+  checkGameState();
+  updateHUD();
+  draw();
+}
+
+function collectItems() {
+  treasures = treasures.filter(t => {
+    if (same(t, player)) {
+      messageEl.textContent = "You found a treasure! Keep searching.";
+      return false;
+    }
+    return true;
+  });
+  if (keyItem && same(keyItem, player)) {
+    keyItem = null;
+    messageEl.textContent = "You found the exit key!";
+  }
+}
+
+function pathTo(from, target) {
+  const queue = [from];
+  const prev = new Map();
+  const key = p => `${p.x},${p.y}`;
+  prev.set(key(from), null);
+
+  while (queue.length) {
+    const cur = queue.shift();
+    if (same(cur, target)) break;
+    for (const d of dirs) {
+      const next = {x: cur.x + d.x, y: cur.y + d.y};
+      if (!walkable(next.x, next.y) || prev.has(key(next))) continue;
+      prev.set(key(next), cur);
+      queue.push(next);
     }
   }
 
-  function showEnding(escaped) {
-    playScreen.classList.add("hidden");
-    ending.classList.remove("hidden");
-
-    document.getElementById("endingEyebrow").textContent =
-      escaped ? "You made it out" : "The ghost found you";
-    document.getElementById("endingTitle").textContent =
-      escaped ? "YOU ESCAPED" : "GAME OVER";
-    document.getElementById("endingText").textContent =
-      escaped
-        ? "The forest releases you… for now. You solved every riddle."
-        : "The ghost laughs as the forest swallows you. Try again, and think carefully.";
+  let cur = target;
+  if (!prev.has(key(cur))) return from;
+  while (prev.get(key(cur)) && !same(prev.get(key(cur)), from)) {
+    cur = prev.get(key(cur));
   }
+  return cur;
+}
 
-  nextButton.addEventListener("click", () => {
-    index++;
-    if (index >= riddles.length) {
-      showEnding(true);
+function moveGhost() {
+  if (hidden) return;
+  ghost = pathTo(ghost, player);
+  if (same(ghost, player)) {
+    gameOver = true;
+    messageEl.textContent = "The ghost caught you. The house keeps its secrets...";
+  }
+}
+
+function checkGameState() {
+  if (same(player, exit)) {
+    if (treasures.length === 0 && !keyItem) {
+      won = true;
+      gameOver = true;
+      messageEl.textContent = "You escaped with the treasure! You survived the haunted house!";
     } else {
-      renderRiddle();
+      messageEl.textContent = "The exit is locked. Find all 3 treasures and the key!";
     }
+  }
+  if (same(player, ghost)) {
+    gameOver = true;
+    messageEl.textContent = "The ghost caught you. Game over!";
+  }
+}
+
+function toggleHide() {
+  if (gameOver) return;
+  if (hidden) {
+    hidden = false;
+    messageEl.textContent = "You emerge from hiding. Run!";
+  } else if (hidingSpots.some(p => same(p, player))) {
+    hidden = true;
+    messageEl.textContent = "You hide. The ghost can’t see you here. Press E to emerge.";
+  } else {
+    messageEl.textContent = "There’s nowhere to hide here. Find a closet or bed!";
+  }
+  updateHUD();
+  draw();
+}
+
+function updateHUD() {
+  itemsEl.textContent = `💎 Treasure: ${3 - treasures.length}/3　🗝️ Key: ${keyItem ? "No" : "Yes"}`;
+  statusEl.textContent = hidden ? "🤫 Hidden" : "👻 The ghost is hunting...";
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      ctx.fillStyle = map[y][x] ? "#302832" : "#17151e";
+      ctx.fillRect(x * SIZE, y * SIZE, SIZE, SIZE);
+      ctx.strokeStyle = "#24202a";
+      ctx.strokeRect(x * SIZE, y * SIZE, SIZE, SIZE);
+      if (map[y][x]) {
+        ctx.fillStyle = "#51404a";
+        ctx.fillRect(x * SIZE + 5, y * SIZE + 5, SIZE - 10, SIZE - 10);
+      }
+    }
+  }
+
+  // Hiding places
+  hidingSpots.forEach(p => {
+    ctx.fillStyle = "#6b4938";
+    ctx.fillRect(p.x * SIZE + 8, p.y * SIZE + 8, SIZE - 16, SIZE - 16);
+    ctx.fillStyle = "#d0a078";
+    ctx.font = "24px sans-serif";
+    ctx.fillText("🛏️", p.x * SIZE + 11, p.y * SIZE + 34);
   });
 
-  document.getElementById("restartButton").addEventListener("click", () => {
-    index = 0;
-    chances = 3;
-    ending.classList.add("hidden");
-    playScreen.classList.remove("hidden");
-    renderRiddle();
+  treasures.forEach(p => {
+    ctx.font = "28px sans-serif";
+    ctx.fillText("💎", p.x * SIZE + 10, p.y * SIZE + 36);
   });
 
-  renderRiddle();
-})();
+  if (keyItem) {
+    ctx.font = "28px sans-serif";
+    ctx.fillText("🗝️", keyItem.x * SIZE + 10, keyItem.y * SIZE + 36);
+  }
+
+  ctx.font = "28px sans-serif";
+  ctx.fillText("🚪", exit.x * SIZE + 10, exit.y * SIZE + 36);
+
+  if (!hidden) {
+    ctx.font = "30px sans-serif";
+    ctx.fillText("👻", ghost.x * SIZE + 9, ghost.y * SIZE + 36);
+  }
+
+  if (!hidden) {
+    ctx.font = "30px sans-serif";
+    ctx.fillText("🧍", player.x * SIZE + 9, player.y * SIZE + 36);
+  } else {
+    ctx.fillStyle = "#d6a47b";
+    ctx.fillRect(player.x * SIZE + 10, player.y * SIZE + 10, 30, 30);
+    ctx.fillStyle = "#20151a";
+    ctx.font = "18px sans-serif";
+    ctx.fillText("?", player.x * SIZE + 19, player.y * SIZE + 31);
+  }
+
+  if (gameOver) {
+    ctx.fillStyle = "rgba(0,0,0,.72)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = won ? "#9affb4" : "#ff6b79";
+    ctx.textAlign = "center";
+    ctx.font = "bold 34px sans-serif";
+    ctx.fillText(won ? "YOU ESCAPED!" : "CAUGHT!", canvas.width / 2, canvas.height / 2);
+    ctx.font = "18px sans-serif";
+    ctx.fillStyle = "#fff";
+    ctx.fillText("Press Play Again to try a new house", canvas.width / 2, canvas.height / 2 + 38);
+    ctx.textAlign = "left";
+  }
+}
+
+document.addEventListener("keydown", e => {
+  const key = e.key.toLowerCase();
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) e.preventDefault();
+  if (key === "arrowup" || key === "w") movePlayer(0, -1);
+  if (key === "arrowdown" || key === "s") movePlayer(0, 1);
+  if (key === "arrowleft" || key === "a") movePlayer(-1, 0);
+  if (key === "arrowright" || key === "d") movePlayer(1, 0);
+  if (key === "e") toggleHide();
+});
+
+startGame();
 </script>
 </body>
 </html>
