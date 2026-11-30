@@ -3,810 +3,443 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Escape the Haunted Forest</title>
+<title>Whispers in the Dark</title>
 <style>
+  :root {
+    --red: #e02b43;
+    --deep-red: #741323;
+    --black: #070609;
+    --panel: #130b10;
+    --text: #f3e9ec;
+    --muted: #b7a4ab;
+  }
+
   * { box-sizing: border-box; }
+
   html, body {
     margin: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #05070c;
-    color: #edf0f5;
-    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+    min-height: 100%;
+    background: var(--black);
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
   }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    outline: none;
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    overflow-x: hidden;
+    background:
+      radial-gradient(ellipse at 50% 15%, #3b0b18 0%, transparent 42%),
+      linear-gradient(160deg, #080609, #16070d 55%, #050407);
   }
-  .overlay {
+
+  body::before {
+    content: "";
     position: fixed;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 22px;
-    text-align: center;
-    background: linear-gradient(180deg, #03050bc9, #03050bf0);
-    transition: opacity .55s ease;
-  }
-  .overlay.hidden {
-    opacity: 0;
     pointer-events: none;
+    opacity: .3;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 70px, #000 71px 74px),
+      linear-gradient(transparent 60%, #000);
   }
-  .panel { width: min(720px, 100%); }
+
+  .game {
+    position: relative;
+    width: min(900px, calc(100% - 28px));
+    margin: 28px auto;
+    padding: clamp(20px, 4vw, 42px);
+    border: 1px solid #6f1b2c;
+    background: linear-gradient(145deg, #170b11ee, #080609f5);
+    box-shadow: 0 0 50px #a20d2a24, inset 0 0 40px #0008;
+    text-align: center;
+  }
+
+  .eyebrow {
+    color: #d84b60;
+    font: 700 .75rem/1.5 system-ui, sans-serif;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+  }
+
   h1 {
-    margin: 0 0 14px;
-    font-size: clamp(2rem, 6vw, 4.5rem);
-    line-height: 1.04;
+    margin: 8px 0 10px;
+    color: #f5e9ec;
+    font-size: clamp(2rem, 6vw, 4rem);
     letter-spacing: .08em;
-    color: #f0e8eb;
-    text-shadow: 0 0 24px #a51e354d;
+    text-shadow: 0 0 22px #c018382e;
   }
-  p {
-    color: #bac3ce;
-    line-height: 1.6;
+
+  .intro {
+    max-width: 620px;
+    margin: 0 auto 24px;
+    color: var(--muted);
+    line-height: 1.65;
   }
-  button {
-    margin-top: 18px;
-    padding: 14px 32px;
-    border: 1px solid #d16b7b;
-    background: #240d16;
-    color: #fff2f4;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: .12em;
-    cursor: pointer;
-    box-shadow: 0 0 25px #b31d3540;
-    transition: background .2s, transform .2s;
-  }
-  button:hover {
-    background: #481522;
-    transform: translateY(-2px);
-  }
-  .controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(130px, 1fr));
-    gap: 8px;
-    max-width: 460px;
-    margin: 22px auto 0;
-    color: #b6c0cc;
-    font-size: .9rem;
-  }
-  .controls span {
-    padding: 8px;
-    border: 1px solid #ffffff20;
-    background: #10151eaa;
-  }
-  #hud {
-    position: fixed;
-    top: 14px;
-    left: 16px;
-    right: 16px;
+
+  .topline {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    pointer-events: none;
-    color: #e5e8ed;
-    font-size: 14px;
-    text-shadow: 0 2px 5px #000;
-  }
-  #hud .stats {
-    display: flex;
-    gap: 18px;
     flex-wrap: wrap;
+    margin-bottom: 20px;
+    color: #c9b5bc;
+    font: 700 .8rem system-ui, sans-serif;
+    letter-spacing: .08em;
   }
-  #mute {
-    position: fixed;
-    top: 54px;
-    right: 16px;
-    margin: 0;
-    padding: 7px 11px;
-    font-size: 12px;
-    letter-spacing: .04em;
-    pointer-events: auto;
+
+  .hearts { color: var(--red); letter-spacing: .18em; }
+
+  .ghost-area {
+    position: relative;
+    height: 155px;
+    margin: 0 auto 20px;
+    overflow: hidden;
+    border: 1px solid #4a1724;
+    background:
+      radial-gradient(ellipse at 50% 100%, #58101e66, transparent 65%),
+      linear-gradient(#10070c, #080609);
   }
-  .accent { color: #e77a88; }
-  @media (max-width: 520px) {
-    #hud { font-size: 12px; }
-    #hud .stats { gap: 9px; }
-    #mute { top: 48px; }
+
+  .ghost {
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    transform: translateX(-50%);
+    font-size: 90px;
+    line-height: 1;
+    filter: drop-shadow(0 0 18px #e21d43a0);
+    transition: transform .35s, filter .35s;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .ghost.laugh {
+    animation: laugh .28s ease-in-out 4;
+    filter: drop-shadow(0 0 28px #ff173e);
+  }
+
+  .ghost.caught {
+    filter: drop-shadow(0 0 40px #ff173e);
+    transform: translateX(-50%) scale(1.3);
+  }
+
+  @keyframes float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -9px; }
+  }
+
+  @keyframes laugh {
+    0%, 100% { rotate: 0deg; }
+    25% { rotate: -8deg; }
+    75% { rotate: 8deg; }
+  }
+
+  .progress {
+    height: 5px;
+    margin: 0 0 24px;
+    background: #2b1119;
+  }
+
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #751124, #ed2c4b);
+    transition: width .35s;
+  }
+
+  .riddle {
+    min-height: 115px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 20px;
+    max-width: 700px;
+    color: #f1e5e9;
+    font-size: clamp(1.15rem, 2.8vw, 1.65rem);
+    line-height: 1.55;
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .answer, .main-button {
+    border: 1px solid #702033;
+    background: linear-gradient(135deg, #210c14, #10080d);
+    color: #f2e6e9;
+    padding: 15px 18px;
+    transition: background .18s, border-color .18s, transform .18s;
+  }
+
+  .answer:hover:not(:disabled), .main-button:hover {
+    border-color: #ed5369;
+    background: #3b101d;
+    transform: translateY(-2px);
+  }
+
+  .answer:disabled {
+    cursor: default;
+    opacity: .65;
+  }
+
+  .feedback {
+    min-height: 58px;
+    padding: 18px 8px 0;
+    color: #c8aab3;
+    line-height: 1.5;
+  }
+
+  .feedback.bad { color: #ff536c; }
+  .feedback.good { color: #e5c5cd; }
+
+  .main-button {
+    margin-top: 16px;
+    min-width: 190px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .hidden { display: none !important; }
+
+  .ending h2 {
+    color: #f1e4e8;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    letter-spacing: .12em;
+  }
+
+  .ending p {
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .footer {
+    margin-top: 24px;
+    color: #715963;
+    font: .72rem system-ui, sans-serif;
+    letter-spacing: .12em;
+  }
+
+  @media (max-width: 560px) {
+    .answers { grid-template-columns: 1fr; }
+    .ghost-area { height: 125px; }
+    .ghost { font-size: 72px; }
+    .riddle { min-height: 130px; }
   }
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="Escape the Haunted Forest game"></canvas>
+<main class="game">
+  <div class="eyebrow">A game of nerve and reason</div>
+  <h1>WHISPERS IN THE DARK</h1>
+  <p class="intro">
+    A ghost blocks your path through the abandoned forest.
+    Solve its riddles to pass. You have three chances.
+    Each wrong answer brings it closer.
+  </p>
 
-<div id="hud">
-  <div class="stats">
-    <span>TIME <b id="time">0.0s</b></span>
-    <span>DISTANCE <b id="distance">0m</b></span>
-    <span>BEST <b id="best">0m</b></span>
-  </div>
-  <span id="status">THE FOREST IS WATCHING</span>
-</div>
-<button id="mute" type="button">SOUND: ON</button>
-
-<div id="startScreen" class="overlay">
-  <div class="panel">
-    <h1>ESCAPE THE<br>HAUNTED FOREST</h1>
-    <p>Run. Jump. Survive. <span class="accent">Don't let it catch you.</span></p>
-    <button id="startButton" type="button">START GAME</button>
-    <div class="controls">
-      <span>↑ / SPACE — Jump</span>
-      <span>↓ — Crouch / Slide</span>
-      <span>← — Slow down</span>
-      <span>→ — Run faster</span>
+  <section id="playScreen">
+    <div class="topline">
+      <span id="puzzleCount">RIDDLE 1 / 8</span>
+      <span>CHANCES: <span id="hearts" class="hearts">♥ ♥ ♥</span></span>
     </div>
-  </div>
-</div>
 
-<div id="gameOverScreen" class="overlay hidden">
-  <div class="panel">
-    <h1>GAME OVER</h1>
-    <p>The ghost caught you in the darkness.</p>
-    <p>Survived: <b id="finalTime">0.0s</b> &nbsp; Distance: <b id="finalDistance">0m</b></p>
-    <button id="restartButton" type="button">PLAY AGAIN</button>
-  </div>
-</div>
+    <div class="ghost-area">
+      <div id="ghost" class="ghost" aria-label="Ghost">👻</div>
+    </div>
+
+    <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
+
+    <div id="riddle" class="riddle"></div>
+    <div id="answers" class="answers"></div>
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <button id="nextButton" class="main-button hidden">Next Riddle</button>
+  </section>
+
+  <section id="ending" class="ending hidden">
+    <div class="eyebrow" id="endingEyebrow">The forest is silent</div>
+    <h2 id="endingTitle">YOU ESCAPED</h2>
+    <p id="endingText"></p>
+    <button id="restartButton" class="main-button">Play Again</button>
+  </section>
+
+  <div class="footer">THINK CLEARLY. THE DARKNESS IS LISTENING.</div>
+</main>
 
 <script>
 (() => {
-  "use strict";
-
-  const canvas = document.getElementById("game");
-  const ctx = canvas.getContext("2d");
-  const timeEl = document.getElementById("time");
-  const distanceEl = document.getElementById("distance");
-  const bestEl = document.getElementById("best");
-  const statusEl = document.getElementById("status");
-  const startScreen = document.getElementById("startScreen");
-  const gameOverScreen = document.getElementById("gameOverScreen");
-  const finalTimeEl = document.getElementById("finalTime");
-  const finalDistanceEl = document.getElementById("finalDistance");
-  const muteButton = document.getElementById("mute");
-
-  let W = 960, H = 540, dpr = 1;
-  let state = "menu";
-  let lastTime = 0;
-  let elapsed = 0;
-  let distance = 0;
-  let worldSpeed = 330;
-  let ghostGap = 155;
-  let ghostCatchTimer = 0;
-  let hitCooldown = 0;
-  let shake = 0;
-  let moonX = 0;
-  let groundY = 0;
-  let spawnTimer = 0;
-  let obstacleId = 0;
-  let obstacles = [];
-  let particles = [];
-  let fog = [];
-  let trees = [];
-  let keys = Object.create(null);
-  let muted = false;
-  let audio = null;
-  let best = Number(localStorage.getItem("hauntedForestBest") || 0);
-
-  const player = {
-    x: 150, y: 0, w: 38, h: 68,
-    vy: 0, onGround: true, crouching: false,
-    runFrame: 0, stumble: 0
-  };
-
-  const ghost = { x: 35, y: 0, wobble: 0 };
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    groundY = H * 0.79;
-    player.y = Math.min(player.y || groundY - player.h, groundY - player.h);
-    if (!trees.length) makeScenery();
-    draw();
-  }
-  window.addEventListener("resize", resize);
-
-  function makeScenery() {
-    trees = [];
-    fog = [];
-    for (let i = 0; i < 30; i++) {
-      trees.push({
-        x: Math.random() * W,
-        height: 90 + Math.random() * H * 0.45,
-        width: 28 + Math.random() * 55,
-        layer: Math.random() < 0.5 ? 0 : 1,
-        seed: Math.random() * 100
-      });
+  const riddles = [
+    {
+      q: "A prisoner is told: “If you speak a lie, you will be hanged. If you speak the truth, you will be drowned.” What can he say to make the guards unable to carry out either punishment without contradicting their rule?",
+      a: ["“You will hang me.”", "“I will be drowned.”", "“I am already dead.”", "“You cannot punish me.”"],
+      correct: 0,
+      explain: "If they hang him, he spoke the truth and should be drowned. If they drown him, he lied and should be hanged."
+    },
+    {
+      q: "Three boxes are labelled APPLES, ORANGES, and MIXED. Every label is wrong. You may take one fruit from one box. Which box should you choose to identify all three?",
+      a: ["The box labelled APPLES", "The box labelled ORANGES", "The box labelled MIXED", "Any box; it makes no difference"],
+      correct: 2,
+      explain: "The MIXED label is wrong, so that box contains only one fruit type. The fruit you draw identifies it, and the other two follow from the wrong labels."
+    },
+    {
+      q: "A clock takes 5 seconds to strike 6 times. Assuming equal time between strikes, how long does it take to strike 12 times?",
+      a: ["10 seconds", "11 seconds", "12 seconds", "15 seconds"],
+      correct: 1,
+      explain: "Six strikes have five intervals. Twelve strikes have eleven intervals, so the answer is 11 seconds."
+    },
+    {
+      q: "You have two ropes. Each takes exactly one hour to burn, but they burn unevenly. How can you measure exactly 45 minutes?",
+      a: ["Light one rope at both ends and the other at one end; when the first finishes, light the other end of the second", "Light both ropes at one end and wait half an hour", "Cut one rope in half, then burn it", "It is impossible"],
+      correct: 0,
+      explain: "The first rope finishes in 30 minutes. The second then has 30 minutes of burn-time left; lighting its other end makes it finish in 15 more minutes."
+    },
+    {
+      q: "A number has two digits. Its digits add to 9. Reversing the digits makes the number 27 greater. What is the number?",
+      a: ["36", "45", "54", "63"],
+      correct: 3,
+      explain: "63 reversed is 36, not greater. 36 reversed is 63, which is 27 greater, and its digits add to 9. The number is 36."
+    },
+    {
+      q: "You are outside a closed room with three switches. One switch controls a bulb inside. You may enter the room only once. How can you identify the correct switch, if the bulb gets warm?",
+      a: ["Turn each switch on briefly, then enter", "Turn one on for a while, turn it off, turn another on, then enter", "Turn all switches on, then enter", "You cannot identify it"],
+      correct: 1,
+      explain: "The lit bulb belongs to the second switch. A warm, unlit bulb belongs to the first. A cold, unlit bulb belongs to the third."
+    },
+    {
+      q: "A farmer must cross a river with a fox, a chicken, and grain. The boat carries the farmer and only one item. Left alone, the fox eats the chicken, and the chicken eats the grain. What is the minimum number of one-way crossings?",
+      a: ["5", "7", "9", "11"],
+      correct: 1,
+      explain: "Take chicken over, return alone, take fox over, bring chicken back, take grain over, return alone, then take chicken over: 7 crossings."
+    },
+    {
+      q: "A room has no windows or doors. Inside are a table and a mirror. How do you get out?",
+      a: ["Break the mirror, see what you saw, take the saw and cut the table in half; two halves make a whole, and climb out", "Wait until someone opens it", "There is no solution", "Use the mirror to signal for help"],
+      correct: 0,
+      explain: "It is a wordplay riddle: see what you saw, use the saw, two halves make a whole, then climb out."
     }
-    for (let i = 0; i < 14; i++) {
-      fog.push({
-        x: Math.random() * W,
-        y: H * (0.42 + Math.random() * 0.42),
-        w: 90 + Math.random() * 180,
-        h: 18 + Math.random() * 42,
-        speed: 8 + Math.random() * 24,
-        alpha: 0.025 + Math.random() * 0.045
-      });
+  ];
+
+  const playScreen = document.getElementById("playScreen");
+  const ending = document.getElementById("ending");
+  const riddleEl = document.getElementById("riddle");
+  const answersEl = document.getElementById("answers");
+  const feedbackEl = document.getElementById("feedback");
+  const ghostEl = document.getElementById("ghost");
+  const heartsEl = document.getElementById("hearts");
+  const puzzleCountEl = document.getElementById("puzzleCount");
+  const progressFill = document.getElementById("progressFill");
+  const nextButton = document.getElementById("nextButton");
+
+  let index = 0;
+  let chances = 3;
+  let answered = false;
+  let wrongOnCurrent = 0;
+
+  function renderRiddle() {
+    answered = false;
+    wrongOnCurrent = 0;
+    const item = riddles[index];
+
+    puzzleCountEl.textContent = `RIDDLE ${index + 1} / ${riddles.length}`;
+    heartsEl.textContent = "♥ ".repeat(chances).trim();
+    progressFill.style.width = `${(index / riddles.length) * 100}%`;
+    riddleEl.textContent = item.q;
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+    nextButton.classList.add("hidden");
+    ghostEl.className = "ghost";
+    answersEl.innerHTML = "";
+
+    item.a.forEach((answer, i) => {
+      const button = document.createElement("button");
+      button.className = "answer";
+      button.textContent = `${String.fromCharCode(65 + i)}. ${answer}`;
+      button.addEventListener("click", () => chooseAnswer(i, button));
+      answersEl.appendChild(button);
+    });
+  }
+
+  function chooseAnswer(choice, button) {
+    if (answered) return;
+
+    const item = riddles[index];
+    if (choice === item.correct) {
+      answered = true;
+      [...answersEl.children].forEach(b => b.disabled = true);
+      button.style.borderColor = "#c5a0aa";
+      button.style.background = "#24131b";
+      feedbackEl.className = "feedback good";
+      feedbackEl.textContent = `Correct. ${item.explain}`;
+      ghostEl.style.transform = "translateX(-50%) translateY(20px) scale(.85)";
+      nextButton.textContent = index === riddles.length - 1 ? "Escape the Forest" : "Next Riddle";
+      nextButton.classList.remove("hidden");
+      progressFill.style.width = `${((index + 1) / riddles.length) * 100}%`;
+      return;
     }
-  }
 
-  function resetGame() {
-    elapsed = 0;
-    distance = 0;
-    worldSpeed = 330;
-    ghostGap = 155;
-    ghostCatchTimer = 0;
-    hitCooldown = 0;
-    shake = 0;
-    spawnTimer = 0.8;
-    obstacles = [];
-    particles = [];
-    player.x = Math.max(95, W * 0.16);
-    player.y = groundY - player.h;
-    player.vy = 0;
-    player.onGround = true;
-    player.crouching = false;
-    player.runFrame = 0;
-    player.stumble = 0;
-    ghost.x = player.x - ghostGap;
-    ghost.y = groundY - 72;
-    state = "playing";
-    startScreen.classList.add("hidden");
-    gameOverScreen.classList.add("hidden");
-    lastTime = performance.now();
-    startAudio();
-  }
+    chances--;
+    wrongOnCurrent++;
+    heartsEl.textContent = "♥ ".repeat(chances).trim();
+    ghostEl.classList.remove("laugh");
+    void ghostEl.offsetWidth;
+    ghostEl.classList.add("laugh");
+    ghostEl.style.transform = `translateX(-50%) translateY(-${wrongOnCurrent * 7}px) scale(${1 + wrongOnCurrent * .08})`;
 
-  function startAudio() {
-    if (muted) return;
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state === "suspended") audio.resume();
-    } catch (_) { audio = null; }
-  }
+    feedbackEl.className = "feedback bad";
+    feedbackEl.textContent = chances > 0
+      ? "Wrong answer… the ghost laughs and moves closer. Try again."
+      : "The ghost has caught you.";
 
-  function sound(freq, duration, type = "sine", volume = 0.035) {
-    if (muted || !audio) return;
-    try {
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audio.currentTime);
-      gain.gain.setValueAtTime(volume, audio.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audio.destination);
-      osc.start();
-      osc.stop(audio.currentTime + duration);
-    } catch (_) {}
-  }
+    button.disabled = true;
 
-  function jump() {
-    if (state !== "playing" || !player.onGround) return;
-    player.vy = -660;
-    player.onGround = false;
-    sound(280, 0.12, "triangle", 0.045);
-    for (let i = 0; i < 5; i++) {
-      particles.push({
-        x: player.x + 18, y: groundY - 3,
-        vx: -50 - Math.random() * 100, vy: -Math.random() * 100,
-        life: 0.35, maxLife: 0.35, color: "#87919a", size: 2 + Math.random() * 3
-      });
+    if (chances <= 0) {
+      answered = true;
+      [...answersEl.children].forEach(b => b.disabled = true);
+      setTimeout(() => showEnding(false), 900);
     }
   }
 
-  function addObstacle() {
-    const roll = Math.random();
-    let type = roll < 0.34 ? "rock" : roll < 0.68 ? "log" : "roots";
-    const obstacle = {
-      id: ++obstacleId,
-      type,
-      x: W + 40,
-      y: groundY,
-      w: type === "log" ? 78 : type === "rock" ? 42 : 55,
-      h: type === "log" ? 28 : type === "rock" ? 35 : 25,
-      passed: false
-    };
-    obstacles.push(obstacle);
+  function showEnding(escaped) {
+    playScreen.classList.add("hidden");
+    ending.classList.remove("hidden");
+
+    document.getElementById("endingEyebrow").textContent =
+      escaped ? "You made it out" : "The ghost found you";
+    document.getElementById("endingTitle").textContent =
+      escaped ? "YOU ESCAPED" : "GAME OVER";
+    document.getElementById("endingText").textContent =
+      escaped
+        ? "The forest releases you… for now. You solved every riddle."
+        : "The ghost laughs as the forest swallows you. Try again, and think carefully.";
   }
 
-  function rectsOverlap(a, b) {
-    return a.x < b.x + b.w && a.x + a.w > b.x &&
-           a.y < b.y + b.h && a.y + a.h > b.y;
-  }
-
-  function update(dt) {
-    if (state !== "playing") return;
-    elapsed += dt;
-    worldSpeed = Math.min(570, 330 + elapsed * 3.2);
-    distance += worldSpeed * dt * 0.055;
-    moonX = (moonX + dt * 4) % (W + 180);
-
-    const slowing = keys.ArrowLeft;
-    const accelerating = keys.ArrowRight;
-    const crouching = keys.ArrowDown;
-    const targetSpeed = worldSpeed * (slowing ? 0.58 : accelerating ? 1.12 : 1);
-    const scrollSpeed = targetSpeed;
-
-    player.crouching = crouching && player.onGround;
-    player.h = player.crouching ? 43 : 68;
-    if (player.onGround) player.y = groundY - player.h;
-
-    if (!player.onGround) {
-      player.vy += 1650 * dt;
-      player.y += player.vy * dt;
-      if (player.y >= groundY - player.h) {
-        player.y = groundY - player.h;
-        player.vy = 0;
-        player.onGround = true;
-        sound(95, 0.07, "triangle", 0.025);
-      }
-    }
-
-    player.runFrame += dt * (scrollSpeed / 45);
-    player.stumble = Math.max(0, player.stumble - dt);
-    hitCooldown = Math.max(0, hitCooldown - dt);
-
-    spawnTimer -= dt;
-    if (spawnTimer <= 0) {
-      addObstacle();
-      spawnTimer = Math.max(0.62, 1.35 - elapsed * 0.008) + Math.random() * 0.5;
-    }
-
-    const hitbox = {
-      x: player.x + 7,
-      y: player.y + (player.crouching ? 8 : 5),
-      w: player.w - 13,
-      h: player.h - 8
-    };
-
-    for (const o of obstacles) {
-      o.x -= scrollSpeed * dt;
-      const obstacleBox = {
-        x: o.x + 5,
-        y: o.y - o.h + 5,
-        w: o.w - 10,
-        h: o.h - 5
-      };
-      if (hitCooldown <= 0 && rectsOverlap(hitbox, obstacleBox)) {
-        // A jump clears the low obstacles; crouching avoids roots.
-        if (!player.onGround || player.crouching && o.type === "roots") continue;
-        hitCooldown = 0.75;
-        player.stumble = 0.55;
-        ghostGap -= 48;
-        shake = 10;
-        sound(58, 0.25, "sawtooth", 0.06);
-        for (let i = 0; i < 10; i++) {
-          particles.push({
-            x: player.x + 18, y: groundY - 20,
-            vx: (Math.random() - 0.5) * 220,
-            vy: -Math.random() * 180,
-            life: 0.5, maxLife: 0.5, color: "#b8a2a2", size: 2 + Math.random() * 3
-          });
-        }
-      }
-    }
-    obstacles = obstacles.filter(o => o.x + o.w > -20);
-
-    // The ghost gains ground slowly, and rapidly when the player slows or stumbles.
-    const catchRate = 7 + elapsed * 0.055 + (slowing ? 65 : 0) + (player.stumble > 0 ? 75 : 0);
-    ghostGap -= catchRate * dt;
-    ghostGap = Math.min(190, ghostGap);
-    ghost.x = player.x - ghostGap;
-    ghost.y = groundY - 72 + Math.sin(elapsed * 4.5) * 8;
-
-    if (ghostGap < 30) {
-      ghostCatchTimer += dt;
-      shake = Math.max(shake, 3);
-      if (ghostCatchTimer > 0.65) endGame();
+  nextButton.addEventListener("click", () => {
+    index++;
+    if (index >= riddles.length) {
+      showEnding(true);
     } else {
-      ghostCatchTimer = 0;
+      renderRiddle();
     }
-
-    for (const t of trees) {
-      t.x -= scrollSpeed * dt * (t.layer === 0 ? 0.18 : 0.34);
-      if (t.x + t.width < -20) {
-        t.x = W + Math.random() * 180;
-        t.height = 90 + Math.random() * H * 0.45;
-        t.width = 28 + Math.random() * 55;
-      }
-    }
-    for (const f of fog) {
-      f.x -= f.speed * dt + scrollSpeed * dt * 0.06;
-      if (f.x + f.w < 0) {
-        f.x = W + Math.random() * 100;
-        f.y = H * (0.42 + Math.random() * 0.42);
-      }
-    }
-    for (const p of particles) {
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vy += 280 * dt;
-      p.life -= dt;
-    }
-    particles = particles.filter(p => p.life > 0);
-
-    timeEl.textContent = elapsed.toFixed(1) + "s";
-    distanceEl.textContent = Math.floor(distance) + "m";
-    bestEl.textContent = Math.floor(best) + "m";
-    statusEl.textContent = ghostGap < 65 ? "IT IS RIGHT BEHIND YOU" : "KEEP RUNNING";
-  }
-
-  function endGame() {
-    if (state !== "playing") return;
-    state = "over";
-    shake = 18;
-    sound(42, 0.8, "sawtooth", 0.08);
-    best = Math.max(best, distance);
-    localStorage.setItem("hauntedForestBest", String(best));
-    finalTimeEl.textContent = elapsed.toFixed(1) + "s";
-    finalDistanceEl.textContent = Math.floor(distance) + "m";
-    bestEl.textContent = Math.floor(best) + "m";
-    gameOverScreen.classList.remove("hidden");
-  }
-
-  function drawSky() {
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, "#050711");
-    grad.addColorStop(0.55, "#101522");
-    grad.addColorStop(1, "#1a171d");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Stars
-    for (let i = 0; i < 70; i++) {
-      const x = (i * 137.5) % W;
-      const y = (i * 53.7) % (H * 0.52);
-      ctx.fillStyle = `rgba(190,200,220,${0.12 + (i % 4) * 0.06})`;
-      ctx.fillRect(x, y, 1.5, 1.5);
-    }
-
-    const mx = W * 0.82 - moonX * 0.12;
-    const my = H * 0.19;
-    const moonGlow = ctx.createRadialGradient(mx, my, 10, mx, my, 110);
-    moonGlow.addColorStop(0, "#bd263b55");
-    moonGlow.addColorStop(1, "#8b142000");
-    ctx.fillStyle = moonGlow;
-    ctx.fillRect(mx - 120, my - 120, 240, 240);
-
-    ctx.fillStyle = "#a92337";
-    ctx.beginPath();
-    ctx.arc(mx, my, Math.min(48, H * 0.09), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#d64b58";
-    ctx.beginPath();
-    ctx.arc(mx - 10, my - 10, Math.min(35, H * 0.065), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#7c1728";
-    ctx.beginPath();
-    ctx.arc(mx + 15, my + 13, 8, 0, Math.PI * 2);
-    ctx.arc(mx - 18, my + 5, 5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  function drawTree(t) {
-    const base = groundY + 3;
-    const x = t.x;
-    const h = t.height;
-    const w = t.width;
-    ctx.fillStyle = t.layer === 0 ? "#080b11" : "#0b1018";
-    ctx.beginPath();
-    ctx.moveTo(x + w * 0.45, base);
-    ctx.lineTo(x + w * 0.5, base - h);
-    ctx.lineTo(x + w * 0.7, base - h * 0.58);
-    ctx.lineTo(x + w * 0.55, base - h * 0.62);
-    ctx.lineTo(x + w, base - h * 0.28);
-    ctx.lineTo(x + w * 0.66, base - h * 0.34);
-    ctx.lineTo(x + w * 0.78, base - h * 0.05);
-    ctx.lineTo(x + w * 0.45, base);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillRect(x + w * 0.42, base - h * 0.48, w * 0.18, h * 0.48);
-  }
-
-  function drawForest() {
-    trees.filter(t => t.layer === 0).forEach(drawTree);
-    trees.filter(t => t.layer === 1).forEach(drawTree);
-
-    // Ground and uneven forest floor
-    ctx.fillStyle = "#090c12";
-    ctx.fillRect(0, groundY, W, H - groundY);
-    ctx.strokeStyle = "#35313a";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, groundY + 1);
-    ctx.lineTo(W, groundY + 1);
-    ctx.stroke();
-
-    for (let i = 0; i < 40; i++) {
-      const x = ((i * 97 - distance * 13) % (W + 30) + W + 30) % (W + 30);
-      ctx.strokeStyle = i % 3 ? "#171b22" : "#29202a";
-      ctx.beginPath();
-      ctx.moveTo(x, groundY + 10);
-      ctx.lineTo(x - 12, groundY + 17);
-      ctx.lineTo(x + 5, groundY + 22);
-      ctx.stroke();
-    }
-
-    // Fog layers
-    for (const f of fog) {
-      const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.w);
-      g.addColorStop(0, `rgba(130,145,160,${f.alpha})`);
-      g.addColorStop(1, "rgba(100,110,130,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(f.x - f.w, f.y - f.h, f.w * 2, f.h * 2);
-    }
-  }
-
-  function drawObstacle(o) {
-    ctx.save();
-    if (o.type === "rock") {
-      ctx.fillStyle = "#333640";
-      ctx.beginPath();
-      ctx.moveTo(o.x, o.y);
-      ctx.lineTo(o.x + 7, o.y - o.h * 0.7);
-      ctx.lineTo(o.x + o.w * 0.55, o.y - o.h);
-      ctx.lineTo(o.x + o.w, o.y - o.h * 0.55);
-      ctx.lineTo(o.x + o.w - 3, o.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#555966";
-      ctx.stroke();
-    } else if (o.type === "log") {
-      ctx.fillStyle = "#30231f";
-      ctx.fillRect(o.x, o.y - o.h, o.w, o.h);
-      ctx.fillStyle = "#4a332b";
-      ctx.beginPath();
-      ctx.ellipse(o.x + o.w, o.y - o.h / 2, 9, o.h / 2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#604238";
-      ctx.beginPath();
-      ctx.ellipse(o.x + o.w, o.y - o.h / 2, 5, o.h / 3, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    } else {
-      ctx.strokeStyle = "#40323a";
-      ctx.lineWidth = 7;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(o.x, o.y);
-      ctx.lineTo(o.x + 15, o.y - 16);
-      ctx.lineTo(o.x + 25, o.y);
-      ctx.lineTo(o.x + 39, o.y - 20);
-      ctx.lineTo(o.x + o.w, o.y - 2);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawBoy() {
-    const x = player.x;
-    const y = player.y;
-    const crouch = player.crouching;
-    const run = Math.sin(player.runFrame * 2.4);
-    const leg = player.onGround ? run * 12 : -5;
-    const arm = player.onGround ? -run * 10 : 8;
-
-    ctx.save();
-    ctx.translate(x, y);
-    if (hitCooldown > 0 && Math.floor(hitCooldown * 18) % 2 === 0) ctx.globalAlpha = 0.55;
-
-    // Shadow
-    ctx.fillStyle = "#0008";
-    ctx.beginPath();
-    ctx.ellipse(19, player.h + 2, 23, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Legs
-    ctx.strokeStyle = "#151923";
-    ctx.lineWidth = crouch ? 8 : 9;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(17, crouch ? 29 : 43);
-    ctx.lineTo(12 + leg, crouch ? 40 : 61);
-    ctx.moveTo(23, crouch ? 29 : 43);
-    ctx.lineTo(28 - leg, crouch ? 40 : 61);
-    ctx.stroke();
-
-    // Shoes
-    ctx.strokeStyle = "#080a0e";
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.moveTo(12 + leg, crouch ? 40 : 61);
-    ctx.lineTo(5 + leg, crouch ? 41 : 64);
-    ctx.moveTo(28 - leg, crouch ? 40 : 61);
-    ctx.lineTo(35 - leg, crouch ? 41 : 64);
-    ctx.stroke();
-
-    // Body and arms
-    ctx.fillStyle = "#252d39";
-    ctx.beginPath();
-    ctx.roundRect(9, crouch ? 17 : 22, 22, crouch ? 20 : 27, 5);
-    ctx.fill();
-    ctx.strokeStyle = "#202631";
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.moveTo(12, crouch ? 23 : 28);
-    ctx.lineTo(6 + arm, crouch ? 33 : 42);
-    ctx.moveTo(29, crouch ? 23 : 28);
-    ctx.lineTo(35 - arm, crouch ? 33 : 42);
-    ctx.stroke();
-
-    // Head, hair, frightened face
-    ctx.fillStyle = "#c49a7e";
-    ctx.beginPath();
-    ctx.arc(20, crouch ? 12 : 13, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#17151a";
-    ctx.beginPath();
-    ctx.arc(19, crouch ? 7 : 8, 11, Math.PI, Math.PI * 2);
-    ctx.lineTo(30, 12);
-    ctx.lineTo(25, 7);
-    ctx.lineTo(18, 10);
-    ctx.lineTo(11, 7);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#f0e8e5";
-    ctx.beginPath();
-    ctx.ellipse(24, crouch ? 12 : 13, 2.3, 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#25131a";
-    ctx.beginPath();
-    ctx.arc(25, crouch ? 12 : 13, 1.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#6b2631";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(24, crouch ? 18 : 19, 3, 0, Math.PI);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawGhost() {
-    const x = ghost.x;
-    const y = ghost.y;
-    const wob = Math.sin(elapsed * 7) * 5;
-    ctx.save();
-    ctx.translate(x, y + wob);
-
-    const glow = ctx.createRadialGradient(24, 35, 3, 24, 35, 60);
-    glow.addColorStop(0, "#dce8f4aa");
-    glow.addColorStop(1, "#a7c4e000");
-    ctx.fillStyle = glow;
-    ctx.fillRect(-35, -20, 120, 120);
-
-    ctx.fillStyle = "#b9c9d6";
-    ctx.beginPath();
-    ctx.moveTo(3, 68);
-    ctx.bezierCurveTo(-3, 45, 1, 9, 25, 4);
-    ctx.bezierCurveTo(50, 0, 56, 28, 52, 51);
-    ctx.lineTo(61, 68);
-    ctx.lineTo(48, 61);
-    ctx.lineTo(38, 70);
-    ctx.lineTo(27, 62);
-    ctx.lineTo(15, 70);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#11131a";
-    ctx.beginPath();
-    ctx.ellipse(18, 30, 5, 8, 0, 0, Math.PI * 2);
-    ctx.ellipse(39, 30, 5, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#f1a4ad";
-    ctx.shadowColor = "#ed344f";
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.arc(18, 30, 2.5, 0, Math.PI * 2);
-    ctx.arc(39, 30, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Ghost mist trail
-    for (let i = 0; i < 5; i++) {
-      ctx.fillStyle = `rgba(180,200,220,${0.06 + i * 0.012})`;
-      ctx.beginPath();
-      ctx.ellipse(-8 - i * 13, 54 + Math.sin(elapsed * 3 + i) * 5, 20, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawParticles() {
-    for (const p of particles) {
-      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function drawVignette() {
-    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, Math.max(W, H) * 0.72);
-    g.addColorStop(0, "rgba(0,0,0,0)");
-    g.addColorStop(1, "rgba(0,0,0,0.72)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-  }
-
-  function draw() {
-    ctx.save();
-    if (shake > 0) {
-      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-      shake *= 0.88;
-      if (shake < 0.2) shake = 0;
-    }
-    drawSky();
-    drawForest();
-    obstacles.forEach(drawObstacle);
-    drawGhost();
-    drawBoy();
-    drawParticles();
-    drawVignette();
-
-    if (state === "playing" && ghostGap < 65) {
-      ctx.fillStyle = `rgba(130,0,20,${(65 - ghostGap) / 300})`;
-      ctx.fillRect(0, 0, W, H);
-    }
-    ctx.restore();
-  }
-
-  function loop(now) {
-    const dt = Math.min(0.035, (now - lastTime) / 1000 || 0);
-    lastTime = now;
-    update(dt);
-    draw();
-    requestAnimationFrame(loop);
-  }
-
-  function handleKeyDown(e) {
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
-      e.preventDefault();
-    }
-    keys[e.key] = true;
-    if ((e.key === "ArrowUp" || e.key === " ") && !e.repeat) jump();
-  }
-  function handleKeyUp(e) { keys[e.key] = false; }
-
-  window.addEventListener("keydown", handleKeyDown, { passive: false });
-  window.addEventListener("keyup", handleKeyUp);
-  window.addEventListener("blur", () => { keys = Object.create(null); });
-
-  document.getElementById("startButton").addEventListener("click", resetGame);
-  document.getElementById("restartButton").addEventListener("click", resetGame);
-  muteButton.addEventListener("click", () => {
-    muted = !muted;
-    muteButton.textContent = muted ? "SOUND: OFF" : "SOUND: ON";
-    if (!muted) startAudio();
   });
 
-  // Avoid unsupported roundRect on older browsers.
-  if (!CanvasRenderingContext2D.prototype.roundRect) {
-    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
-      this.beginPath();
-      this.moveTo(x + r, y);
-      this.arcTo(x + w, y, x + w, y + h, r);
-      this.arcTo(x + w, y + h, x, y + h, r);
-      this.arcTo(x, y + h, x, y, r);
-      this.arcTo(x, y, x + w, y, r);
-      this.closePath();
-      return this;
-    };
-  }
+  document.getElementById("restartButton").addEventListener("click", () => {
+    index = 0;
+    chances = 3;
+    ending.classList.add("hidden");
+    playScreen.classList.remove("hidden");
+    renderRiddle();
+  });
 
-  bestEl.textContent = Math.floor(best) + "m";
-  resize();
-  requestAnimationFrame(loop);
+  renderRiddle();
 })();
 </script>
 </body>
