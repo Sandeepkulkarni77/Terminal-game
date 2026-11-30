@@ -4,28 +4,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sandeep's Terminal Challenge</title>
+  <title>DevOps Incident Simulator | Sandeep</title>
 
   <style>
     :root {
       --bg: #0d1117;
-      --terminal: #161b22;
+      --panel: #161b22;
       --border: #30363d;
       --green: #3fb950;
       --text: #c9d1d9;
       --muted: #8b949e;
+      --red: #f85149;
+      --yellow: #d29922;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
+      padding: 24px;
       display: grid;
       place-items: center;
-      padding: 20px;
       background: var(--bg);
       color: var(--text);
       font-family: "Courier New", monospace;
@@ -33,11 +33,11 @@
 
     .terminal {
       width: 100%;
-      max-width: 600px;
+      max-width: 720px;
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
-      background: var(--terminal);
       box-shadow: 0 15px 50px #0005;
     }
 
@@ -60,96 +60,124 @@
     .yellow { background: #ffbd2e; }
     .green { background: #27c93f; }
 
-    .title {
+    .window-title {
       margin-left: auto;
       color: var(--muted);
       font-size: 12px;
     }
 
-    .content {
-      padding: 24px;
-    }
+    .content { padding: 26px; }
 
     h1 {
       margin-top: 0;
       color: var(--green);
-      font-size: 22px;
+      font-size: 24px;
     }
 
-    .prompt {
-      color: var(--green);
-      margin-bottom: 12px;
-    }
+    .prompt { color: var(--green); }
 
-    .description {
+    .alert {
+      margin: 20px 0;
+      padding: 14px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
       line-height: 1.7;
-      margin-bottom: 24px;
     }
+
+    .alert strong { color: var(--red); }
 
     .stats {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 24px;
+      flex-wrap: wrap;
+      margin: 20px 0;
       padding: 12px;
       border: 1px solid var(--border);
       border-radius: 6px;
+      color: var(--muted);
     }
 
-    .stats span {
-      color: var(--green);
+    .stats span { color: var(--green); }
+
+    .question {
+      font-size: 17px;
+      line-height: 1.6;
+      margin: 22px 0;
     }
 
-    .input-row {
-      display: flex;
+    .options {
+      display: grid;
       gap: 10px;
     }
 
-    input {
-      min-width: 0;
-      flex: 1;
-      padding: 12px;
-      background: var(--bg);
-      color: var(--green);
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 13px 16px;
+      text-align: left;
+      transition: 0.15s;
+    }
+
+    .option {
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .option:hover:not(:disabled) {
+      border-color: var(--green);
+      background: #1c2b23;
+    }
+
+    button:disabled { cursor: default; }
+
+    .option.correct {
+      border-color: var(--green);
+      background: #17351f;
+    }
+
+    .option.wrong {
+      border-color: var(--red);
+      background: #3d1e1e;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
       border: 1px solid var(--border);
       border-radius: 6px;
-      font: inherit;
-      outline: none;
+      line-height: 1.7;
     }
 
-    input:focus {
-      border-color: var(--green);
-    }
+    .feedback strong { color: var(--green); }
 
-    button {
-      padding: 12px 18px;
+    .next, .restart {
+      display: none;
+      margin-top: 18px;
       background: var(--green);
       color: #0d1117;
       border: none;
-      border-radius: 6px;
-      font: bold 14px "Courier New", monospace;
-      cursor: pointer;
+      font-weight: bold;
     }
 
-    button:hover {
-      filter: brightness(1.1);
-    }
+    .next { text-align: center; }
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    #message {
-      min-height: 48px;
-      margin-top: 20px;
-      line-height: 1.6;
-      color: var(--green);
-    }
-
-    .replay {
+    .results {
       display: none;
-      margin-top: 10px;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .results h2 { color: var(--green); }
+
+    .results .final-score {
+      font-size: 32px;
+      color: var(--green);
     }
 
     footer {
@@ -159,10 +187,16 @@
       text-align: center;
       color: var(--muted);
       font-size: 12px;
+      line-height: 1.8;
     }
 
-    footer strong {
-      color: var(--green);
+    footer strong { color: var(--green); }
+
+    @media (max-width: 500px) {
+      body { padding: 10px; }
+      .content { padding: 18px; }
+      h1 { font-size: 20px; }
+      .stats { font-size: 12px; }
     }
   </style>
 </head>
@@ -173,139 +207,235 @@
       <span class="dot red"></span>
       <span class="dot yellow"></span>
       <span class="dot green"></span>
-      <span class="title">sandeep@github: ~/terminal-game</span>
+      <span class="window-title">sandeep@github: ~/incident-simulator</span>
     </div>
 
     <div class="content">
-      <h1>⚡ Terminal Challenge</h1>
+      <h1>⚡ DevOps Incident Simulator</h1>
 
-      <div class="prompt">
-        sandeep@github:~$ ./play.sh
-      </div>
+      <div class="prompt">sandeep@github:~$ ./incident-simulator.sh</div>
 
-      <p class="description">
-        Welcome, fellow developer!<br>
-        Guess the secret number between 1 and 10.<br>
-        You have 3 attempts. Good luck!
+      <p>
+        Welcome, on-call engineer! Production is having a rough day.
+        Diagnose each incident and choose the best next action.
       </p>
 
       <div class="stats">
-        <div>Attempts: <span id="attempts">0 / 3</span></div>
-        <div>Score: <span id="score">0</span></div>
+        <div>Incident: <span id="progress">1 / 5</span></div>
+        <div>Score: <span id="score">0</span> / 5</div>
       </div>
 
-      <form id="gameForm">
-        <div class="prompt">
-          sandeep@github:~$ Enter your guess:
+      <section id="game">
+        <div class="alert">
+          <strong id="alertTitle">🚨 ALERT</strong>
+          <div id="alertDetails"></div>
         </div>
 
-        <div class="input-row">
-          <input
-            type="number"
-            id="guess"
-            min="1"
-            max="10"
-            placeholder="1 - 10"
-            required
-            autofocus
-          >
-          <button type="submit" id="submitBtn">Run</button>
-        </div>
-      </form>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
 
-      <div id="message" aria-live="polite">
-        Waiting for input...
-      </div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
 
-      <button class="replay" id="replayBtn" type="button">
-        ↻ Play Again
-      </button>
+        <button class="next" id="nextBtn">Next Incident →</button>
+      </section>
+
+      <section class="results" id="results">
+        <h2>🏁 Incident Response Complete!</h2>
+        <p>Your final score:</p>
+        <div class="final-score" id="finalScore"></div>
+        <p id="resultMessage"></p>
+        <button class="restart" id="restartBtn">↻ Play Again</button>
+      </section>
 
       <footer>
         Built by <strong>Sandeep ⚡</strong><br>
-        Always learning. Always building.
+        Learn. Troubleshoot. Automate.
       </footer>
     </div>
   </main>
 
   <script>
-    const form = document.getElementById("gameForm");
-    const guessInput = document.getElementById("guess");
-    const attemptsDisplay = document.getElementById("attempts");
-    const scoreDisplay = document.getElementById("score");
-    const message = document.getElementById("message");
-    const submitBtn = document.getElementById("submitBtn");
-    const replayBtn = document.getElementById("replayBtn");
+    const incidents = [
+      {
+        title: "🚨 INCIDENT 01 — Linux Disk Full",
+        details: "API server is down. Disk usage: 100%.",
+        question: "What is the best first step to investigate?",
+        options: [
+          "Immediately reboot the server",
+          "Run df -h to identify full filesystems",
+          "Delete all files in /var/log",
+          "Increase CPU allocation"
+        ],
+        answer: 1,
+        explanation: "df -h identifies which filesystem is full. Then use du -sh to investigate large directories. Avoid blindly deleting logs, which may remove useful evidence."
+      },
+      {
+        title: "🚨 INCIDENT 02 — Kubernetes CrashLoopBackOff",
+        details: "A pod keeps restarting after deployment.",
+        question: "Which command is the best first step to inspect the failure?",
+        options: [
+          "kubectl delete namespace production",
+          "kubectl scale deployment app --replicas=0",
+          "kubectl logs <pod-name> --previous",
+          "kubectl get nodes -o wide"
+        ],
+        answer: 2,
+        explanation: "The --previous flag retrieves logs from the previous terminated container. This often reveals why the container crashed."
+      },
+      {
+        title: "🚨 INCIDENT 03 — AWS Private Instance",
+        details: "An EC2 instance in a private subnet cannot download software updates.",
+        question: "The instance needs outbound internet access but must remain private. What should you configure?",
+        options: [
+          "Attach a public IP to the instance",
+          "Configure a NAT Gateway in a public subnet and route traffic to it",
+          "Create an Internet Gateway route directly from the private subnet",
+          "Disable the security group"
+        ],
+        answer: 1,
+        explanation: "A NAT Gateway in a public subnet allows private instances to initiate outbound internet connections without being directly reachable from the internet. The private subnet needs a route to the NAT Gateway."
+      },
+      {
+        title: "🚨 INCIDENT 04 — HTTP 502 Bad Gateway",
+        details: "Nginx is running, but users receive HTTP 502.",
+        question: "What should you investigate first?",
+        options: [
+          "Whether the upstream application is running and reachable",
+          "Whether the domain name is registered",
+          "Whether the server has a graphical desktop",
+          "Whether the application has enough disk space for backups"
+        ],
+        answer: 0,
+        explanation: "A 502 often means the reverse proxy cannot get a valid response from its upstream. Check application health, listening ports, connectivity, and Nginx error logs."
+      },
+      {
+        title: "🚨 INCIDENT 05 — High CPU Usage",
+        details: "Production CPU usage has reached 98%. Response times are increasing.",
+        question: "What is the most appropriate first action?",
+        options: [
+          "Restart every service immediately",
+          "Increase the server size without investigation",
+          "Use top or ps to identify processes consuming CPU",
+          "Delete the application's database"
+        ],
+        answer: 2,
+        explanation: "Identify the process causing the load before making changes. Tools like top and ps help determine whether the issue is application-related, a runaway process, or another workload."
+      }
+    ];
 
-    let secretNumber;
-    let attempts;
+    let current = 0;
     let score = 0;
-    let gameOver = false;
+    let answered = false;
 
-    function startGame() {
-      secretNumber = Math.floor(Math.random() * 10) + 1;
-      attempts = 0;
-      gameOver = false;
+    const progress = document.getElementById("progress");
+    const scoreDisplay = document.getElementById("score");
+    const alertTitle = document.getElementById("alertTitle");
+    const alertDetails = document.getElementById("alertDetails");
+    const question = document.getElementById("question");
+    const options = document.getElementById("options");
+    const feedback = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const game = document.getElementById("game");
+    const results = document.getElementById("results");
 
-      attemptsDisplay.textContent = "0 / 3";
-      scoreDisplay.textContent = score;
-      message.textContent = "Waiting for input...";
-      guessInput.value = "";
-      guessInput.disabled = false;
-      submitBtn.disabled = false;
-      replayBtn.style.display = "none";
+    function loadIncident() {
+      answered = false;
 
-      guessInput.focus();
+      const incident = incidents[current];
+
+      progress.textContent = `${current + 1} / ${incidents.length}`;
+      alertTitle.textContent = incident.title;
+      alertDetails.textContent = incident.details;
+      question.textContent = incident.question;
+
+      options.innerHTML = "";
+      feedback.style.display = "none";
+      nextBtn.style.display = "none";
+
+      incident.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+        button.addEventListener("click", () => selectAnswer(index, button));
+        options.appendChild(button);
+      });
     }
 
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
+    function selectAnswer(selected, selectedButton) {
+      if (answered) return;
+      answered = true;
 
-      if (gameOver) return;
+      const incident = incidents[current];
+      const buttons = options.querySelectorAll("button");
 
-      const guess = Number(guessInput.value);
+      buttons.forEach((button, index) => {
+        button.disabled = true;
 
-      if (!Number.isInteger(guess) || guess < 1 || guess > 10) {
-        message.textContent =
-          "Error: Enter a number between 1 and 10.";
-        return;
-      }
+        if (index === incident.answer) {
+          button.classList.add("correct");
+        }
+      });
 
-      attempts++;
-      attemptsDisplay.textContent = `${attempts} / 3`;
-
-      if (guess === secretNumber) {
+      if (selected === incident.answer) {
         score++;
         scoreDisplay.textContent = score;
-        message.textContent =
-          "✓ Correct! You found the secret number. Nice work!";
-        endGame();
-      } else if (attempts === 3) {
-        message.textContent =
-          `✗ Game over! The secret number was ${secretNumber}.`;
-        endGame();
-      } else if (guess < secretNumber) {
-        message.textContent =
-          `Too low! Try a higher number. ${3 - attempts} attempts left.`;
+        feedback.innerHTML =
+          "<strong>✓ Correct!</strong><br>" + incident.explanation;
       } else {
-        message.textContent =
-          `Too high! Try a lower number. ${3 - attempts} attempts left.`;
+        selectedButton.classList.add("wrong");
+        feedback.innerHTML =
+          "<strong>✗ Not quite.</strong><br>" + incident.explanation;
       }
 
-      guessInput.value = "";
-      if (!gameOver) guessInput.focus();
-    });
-
-    function endGame() {
-      gameOver = true;
-      guessInput.disabled = true;
-      submitBtn.disabled = true;
-      replayBtn.style.display = "inline-block";
+      feedback.style.display = "block";
+      nextBtn.textContent =
+        current === incidents.length - 1
+          ? "View Results →"
+          : "Next Incident →";
+      nextBtn.style.display = "inline-block";
     }
 
-    replayBtn.addEventListener("click", startGame);
+    nextBtn.addEventListener("click", () => {
+      current++;
 
-    startGame();
+      if (current < incidents.length) {
+        loadIncident();
+      } else {
+        showResults();
+      }
+    });
+
+    function showResults() {
+      game.style.display = "none";
+      results.style.display = "block";
+
+      document.getElementById("finalScore").textContent =
+        `${score} / ${incidents.length}`;
+
+      let message;
+
+      if (score === 5) {
+        message = "Outstanding! Production is in safe hands. 🏆";
+      } else if (score >= 3) {
+        message = "Good work! Keep sharpening those troubleshooting skills.";
+      } else {
+        message = "Every incident is a learning opportunity. Try again!";
+      }
+
+      document.getElementById("resultMessage").textContent = message;
+      document.getElementById("restartBtn").style.display = "inline-block";
+    }
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      scoreDisplay.textContent = score;
+      game.style.display = "block";
+      results.style.display = "none";
+      loadIncident();
+    });
+
+    loadIncident();
   </script>
 </body>
 </html>
