@@ -2,103 +2,153 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escape the Haunted Forest</title>
 <style>
-  :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   html, body {
-    margin: 0; width: 100%; height: 100%; overflow: hidden;
-    background: #03060b; color: #e8edf4;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #05070c;
+    color: #edf0f5;
     font-family: system-ui, -apple-system, Segoe UI, sans-serif;
   }
-  canvas { display: block; width: 100%; height: 100%; }
-  #hud {
-    position: fixed; inset: 0 0 auto 0; display: flex;
-    justify-content: space-between; gap: 12px; padding: 16px 20px;
-    pointer-events: none; text-shadow: 0 2px 8px #000;
-    font-size: 14px; letter-spacing: .04em;
-  }
-  .hudBox {
-    background: #050a10b8; border: 1px solid #71809644;
-    border-radius: 10px; padding: 9px 13px; backdrop-filter: blur(5px);
-  }
-  #soundBtn {
-    pointer-events: auto; cursor: pointer; color: #e8edf4;
-    background: #071019; border: 1px solid #71809666;
-    border-radius: 9px; padding: 8px 12px;
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
   }
   .overlay {
-    position: fixed; inset: 0; display: grid; place-items: center;
-    padding: 20px; background: #02050ad0; backdrop-filter: blur(3px);
-    transition: opacity .65s ease;
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, #03050bc9, #03050bf0);
+    transition: opacity .55s ease;
   }
-  .hidden { display: none !important; }
-  .panel {
-    width: min(720px, 100%); text-align: center; padding: clamp(22px, 5vw, 48px);
-    background: linear-gradient(160deg, #0b1420ee, #03070dee);
-    border: 1px solid #8da1b533; border-radius: 18px;
-    box-shadow: 0 0 70px #000b, inset 0 0 35px #17263844;
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
   }
+  .panel { width: min(720px, 100%); }
   h1 {
-    margin: 0 0 14px; font-size: clamp(30px, 6vw, 56px);
-    line-height: 1.05; letter-spacing: .06em;
-    color: #e9edf4; text-shadow: 0 0 25px #a9c5ff33;
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    line-height: 1.04;
+    letter-spacing: .08em;
+    color: #f0e8eb;
+    text-shadow: 0 0 24px #a51e354d;
   }
-  .subtitle { color: #b5c0ce; margin: 0 auto 24px; max-width: 520px; }
+  p {
+    color: #bac3ce;
+    line-height: 1.6;
+  }
+  button {
+    margin-top: 18px;
+    padding: 14px 32px;
+    border: 1px solid #d16b7b;
+    background: #240d16;
+    color: #fff2f4;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    cursor: pointer;
+    box-shadow: 0 0 25px #b31d3540;
+    transition: background .2s, transform .2s;
+  }
+  button:hover {
+    background: #481522;
+    transform: translateY(-2px);
+  }
   .controls {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px; max-width: 430px; margin: 20px auto 26px;
-    color: #aab7c7; font-size: 13px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(130px, 1fr));
+    gap: 8px;
+    max-width: 460px;
+    margin: 22px auto 0;
+    color: #b6c0cc;
+    font-size: .9rem;
   }
-  .controls span { border: 1px solid #65758b33; padding: 9px; border-radius: 7px; }
-  button.primary {
-    cursor: pointer; border: 1px solid #d7e2f0; border-radius: 10px;
-    padding: 14px 28px; background: #dce7f4; color: #071019;
-    font-weight: 800; letter-spacing: .08em; font-size: 15px;
-    box-shadow: 0 0 25px #b6d5ff22; transition: transform .15s, background .15s;
+  .controls span {
+    padding: 8px;
+    border: 1px solid #ffffff20;
+    background: #10151eaa;
   }
-  button.primary:hover { transform: translateY(-2px); background: white; }
-  .small { color: #7f8b9b; font-size: 12px; margin-top: 18px; }
-  #gameOver h1 { color: #e5b7bd; text-shadow: 0 0 25px #b21d3b55; }
-  #result { color: #b8c3d0; margin: 18px 0 26px; line-height: 1.8; }
+  #hud {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+    color: #e5e8ed;
+    font-size: 14px;
+    text-shadow: 0 2px 5px #000;
+  }
+  #hud .stats {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  #mute {
+    position: fixed;
+    top: 54px;
+    right: 16px;
+    margin: 0;
+    padding: 7px 11px;
+    font-size: 12px;
+    letter-spacing: .04em;
+    pointer-events: auto;
+  }
+  .accent { color: #e77a88; }
   @media (max-width: 520px) {
-    #hud { padding: 10px; font-size: 12px; }
-    .hudBox { padding: 7px 9px; }
-    .controls { grid-template-columns: 1fr; }
+    #hud { font-size: 12px; }
+    #hud .stats { gap: 9px; }
+    #mute { top: 48px; }
   }
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="Escape the Haunted Forest game"></canvas>
 
-<div id="hud" class="hidden">
-  <div class="hudBox">TIME <strong id="time">0.0s</strong> &nbsp; DISTANCE <strong id="distance">0m</strong></div>
-  <div class="hudBox">GHOST GAP <strong id="gap">—</strong></div>
-  <button id="soundBtn" aria-label="Toggle sound">Sound: Off</button>
+<div id="hud">
+  <div class="stats">
+    <span>TIME <b id="time">0.0s</b></span>
+    <span>DISTANCE <b id="distance">0m</b></span>
+    <span>BEST <b id="best">0m</b></span>
+  </div>
+  <span id="status">THE FOREST IS WATCHING</span>
 </div>
+<button id="mute" type="button">SOUND: ON</button>
 
 <div id="startScreen" class="overlay">
   <div class="panel">
     <h1>ESCAPE THE<br>HAUNTED FOREST</h1>
-    <p class="subtitle">Something is following you. Keep running. Don't let it catch you.</p>
+    <p>Run. Jump. Survive. <span class="accent">Don't let it catch you.</span></p>
+    <button id="startButton" type="button">START GAME</button>
     <div class="controls">
-      <span>↑ / ↓ &nbsp; Move forward / backward</span>
-      <span>← / → &nbsp; Move left / right</span>
-      <span>SPACE &nbsp; Jump over obstacles</span>
-      <span>Keep moving to hold the ghost back</span>
+      <span>↑ / SPACE — Jump</span>
+      <span>↓ — Crouch / Slide</span>
+      <span>← — Slow down</span>
+      <span>→ — Run faster</span>
     </div>
-    <button class="primary" id="startBtn">START GAME</button>
-    <p class="small">A dark forest. One path out. Something is right behind you.</p>
   </div>
 </div>
 
-<div id="gameOver" class="overlay hidden">
+<div id="gameOverScreen" class="overlay hidden">
   <div class="panel">
-    <h1>YOU WERE CAUGHT</h1>
-    <p class="subtitle">The forest has gone quiet.</p>
-    <div id="result"></div>
-    <button class="primary" id="againBtn">PLAY AGAIN</button>
+    <h1>GAME OVER</h1>
+    <p>The ghost caught you in the darkness.</p>
+    <p>Survived: <b id="finalTime">0.0s</b> &nbsp; Distance: <b id="finalDistance">0m</b></p>
+    <button id="restartButton" type="button">PLAY AGAIN</button>
   </div>
 </div>
 
@@ -108,470 +158,655 @@
 
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
-  const startScreen = document.getElementById("startScreen");
-  const gameOverScreen = document.getElementById("gameOver");
-  const hud = document.getElementById("hud");
   const timeEl = document.getElementById("time");
   const distanceEl = document.getElementById("distance");
-  const gapEl = document.getElementById("gap");
-  const soundBtn = document.getElementById("soundBtn");
+  const bestEl = document.getElementById("best");
+  const statusEl = document.getElementById("status");
+  const startScreen = document.getElementById("startScreen");
+  const gameOverScreen = document.getElementById("gameOverScreen");
+  const finalTimeEl = document.getElementById("finalTime");
+  const finalDistanceEl = document.getElementById("finalDistance");
+  const muteButton = document.getElementById("mute");
 
-  let W = 0, H = 0, dpr = 1;
-  let state = "title";
-  let lastTime = 0, elapsed = 0, distance = 0;
-  let worldSpeed = 0, ghostGap = 250, shake = 0;
-  let trees = [], obstacles = [], particles = [], fog = [];
-  let spawnDistance = 0, obstacleDistance = 0;
-  let audioCtx = null, soundOn = false, windNode = null, windGain = null;
-  const keys = new Set();
+  let W = 960, H = 540, dpr = 1;
+  let state = "menu";
+  let lastTime = 0;
+  let elapsed = 0;
+  let distance = 0;
+  let worldSpeed = 330;
+  let ghostGap = 155;
+  let ghostCatchTimer = 0;
+  let hitCooldown = 0;
+  let shake = 0;
+  let moonX = 0;
+  let groundY = 0;
+  let spawnTimer = 0;
+  let obstacleId = 0;
+  let obstacles = [];
+  let particles = [];
+  let fog = [];
+  let trees = [];
+  let keys = Object.create(null);
+  let muted = false;
+  let audio = null;
+  let best = Number(localStorage.getItem("hauntedForestBest") || 0);
 
   const player = {
-    x: 0, y: 0, vx: 0, vy: 0, jump: 0, jumpV: 0,
-    runTime: 0, hitFlash: 0, radius: 17
+    x: 150, y: 0, w: 38, h: 68,
+    vy: 0, onGround: true, crouching: false,
+    runFrame: 0, stumble: 0
   };
-  const ghost = { x: 0, y: 0, wobble: 0, particles: [] };
+
+  const ghost = { x: 35, y: 0, wobble: 0 };
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
+    W = window.innerWidth;
+    H = window.innerHeight;
     canvas.width = Math.floor(W * dpr);
     canvas.height = Math.floor(H * dpr);
-    canvas.style.width = W + "px";
-    canvas.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!player.x) resetPositions();
+    groundY = H * 0.79;
+    player.y = Math.min(player.y || groundY - player.h, groundY - player.h);
+    if (!trees.length) makeScenery();
     draw();
   }
   window.addEventListener("resize", resize);
 
-  function resetPositions() {
-    player.x = W * 0.5;
-    player.y = H * 0.72;
-    player.vx = player.vy = player.jump = player.jumpV = 0;
-    player.runTime = 0;
-    ghost.x = W * 0.5;
-    ghost.y = H * 0.91;
-  }
-
-  function rand(a, b) { return a + Math.random() * (b - a); }
-
-  function seedForest() {
+  function makeScenery() {
     trees = [];
-    obstacles = [];
-    particles = [];
     fog = [];
-    for (let i = 0; i < 100; i++) {
-      const side = Math.random() < .5 ? -1 : 1;
+    for (let i = 0; i < 30; i++) {
       trees.push({
-        side, x: rand(.02, .42), y: Math.random(),
-        size: rand(.45, 1.5), layer: Math.random(),
-        hue: rand(205, 225)
+        x: Math.random() * W,
+        height: 90 + Math.random() * H * 0.45,
+        width: 28 + Math.random() * 55,
+        layer: Math.random() < 0.5 ? 0 : 1,
+        seed: Math.random() * 100
       });
     }
-    for (let i = 0; i < 7; i++) {
-      fog.push({ x: rand(-100, W + 100), y: rand(0, H), r: rand(45, 150), v: rand(4, 18), a: rand(.025, .09) });
+    for (let i = 0; i < 14; i++) {
+      fog.push({
+        x: Math.random() * W,
+        y: H * (0.42 + Math.random() * 0.42),
+        w: 90 + Math.random() * 180,
+        h: 18 + Math.random() * 42,
+        speed: 8 + Math.random() * 24,
+        alpha: 0.025 + Math.random() * 0.045
+      });
     }
   }
 
-  function startGame() {
-    state = "playing";
-    elapsed = distance = 0;
-    worldSpeed = 175;
-    ghostGap = 265;
+  function resetGame() {
+    elapsed = 0;
+    distance = 0;
+    worldSpeed = 330;
+    ghostGap = 155;
+    ghostCatchTimer = 0;
+    hitCooldown = 0;
     shake = 0;
-    spawnDistance = 0;
-    obstacleDistance = 0;
-    seedForest();
-    resetPositions();
+    spawnTimer = 0.8;
+    obstacles = [];
+    particles = [];
+    player.x = Math.max(95, W * 0.16);
+    player.y = groundY - player.h;
+    player.vy = 0;
+    player.onGround = true;
+    player.crouching = false;
+    player.runFrame = 0;
+    player.stumble = 0;
+    ghost.x = player.x - ghostGap;
+    ghost.y = groundY - 72;
+    state = "playing";
     startScreen.classList.add("hidden");
     gameOverScreen.classList.add("hidden");
-    hud.classList.remove("hidden");
     lastTime = performance.now();
-    if (soundOn) startAudio();
-    requestAnimationFrame(loop);
+    startAudio();
+  }
+
+  function startAudio() {
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+    } catch (_) { audio = null; }
+  }
+
+  function sound(freq, duration, type = "sine", volume = 0.035) {
+    if (muted || !audio) return;
+    try {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audio.currentTime);
+      gain.gain.setValueAtTime(volume, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audio.destination);
+      osc.start();
+      osc.stop(audio.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function jump() {
+    if (state !== "playing" || !player.onGround) return;
+    player.vy = -660;
+    player.onGround = false;
+    sound(280, 0.12, "triangle", 0.045);
+    for (let i = 0; i < 5; i++) {
+      particles.push({
+        x: player.x + 18, y: groundY - 3,
+        vx: -50 - Math.random() * 100, vy: -Math.random() * 100,
+        life: 0.35, maxLife: 0.35, color: "#87919a", size: 2 + Math.random() * 3
+      });
+    }
+  }
+
+  function addObstacle() {
+    const roll = Math.random();
+    let type = roll < 0.34 ? "rock" : roll < 0.68 ? "log" : "roots";
+    const obstacle = {
+      id: ++obstacleId,
+      type,
+      x: W + 40,
+      y: groundY,
+      w: type === "log" ? 78 : type === "rock" ? 42 : 55,
+      h: type === "log" ? 28 : type === "rock" ? 35 : 25,
+      passed: false
+    };
+    obstacles.push(obstacle);
+  }
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x &&
+           a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function update(dt) {
+    if (state !== "playing") return;
+    elapsed += dt;
+    worldSpeed = Math.min(570, 330 + elapsed * 3.2);
+    distance += worldSpeed * dt * 0.055;
+    moonX = (moonX + dt * 4) % (W + 180);
+
+    const slowing = keys.ArrowLeft;
+    const accelerating = keys.ArrowRight;
+    const crouching = keys.ArrowDown;
+    const targetSpeed = worldSpeed * (slowing ? 0.58 : accelerating ? 1.12 : 1);
+    const scrollSpeed = targetSpeed;
+
+    player.crouching = crouching && player.onGround;
+    player.h = player.crouching ? 43 : 68;
+    if (player.onGround) player.y = groundY - player.h;
+
+    if (!player.onGround) {
+      player.vy += 1650 * dt;
+      player.y += player.vy * dt;
+      if (player.y >= groundY - player.h) {
+        player.y = groundY - player.h;
+        player.vy = 0;
+        player.onGround = true;
+        sound(95, 0.07, "triangle", 0.025);
+      }
+    }
+
+    player.runFrame += dt * (scrollSpeed / 45);
+    player.stumble = Math.max(0, player.stumble - dt);
+    hitCooldown = Math.max(0, hitCooldown - dt);
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      addObstacle();
+      spawnTimer = Math.max(0.62, 1.35 - elapsed * 0.008) + Math.random() * 0.5;
+    }
+
+    const hitbox = {
+      x: player.x + 7,
+      y: player.y + (player.crouching ? 8 : 5),
+      w: player.w - 13,
+      h: player.h - 8
+    };
+
+    for (const o of obstacles) {
+      o.x -= scrollSpeed * dt;
+      const obstacleBox = {
+        x: o.x + 5,
+        y: o.y - o.h + 5,
+        w: o.w - 10,
+        h: o.h - 5
+      };
+      if (hitCooldown <= 0 && rectsOverlap(hitbox, obstacleBox)) {
+        // A jump clears the low obstacles; crouching avoids roots.
+        if (!player.onGround || player.crouching && o.type === "roots") continue;
+        hitCooldown = 0.75;
+        player.stumble = 0.55;
+        ghostGap -= 48;
+        shake = 10;
+        sound(58, 0.25, "sawtooth", 0.06);
+        for (let i = 0; i < 10; i++) {
+          particles.push({
+            x: player.x + 18, y: groundY - 20,
+            vx: (Math.random() - 0.5) * 220,
+            vy: -Math.random() * 180,
+            life: 0.5, maxLife: 0.5, color: "#b8a2a2", size: 2 + Math.random() * 3
+          });
+        }
+      }
+    }
+    obstacles = obstacles.filter(o => o.x + o.w > -20);
+
+    // The ghost gains ground slowly, and rapidly when the player slows or stumbles.
+    const catchRate = 7 + elapsed * 0.055 + (slowing ? 65 : 0) + (player.stumble > 0 ? 75 : 0);
+    ghostGap -= catchRate * dt;
+    ghostGap = Math.min(190, ghostGap);
+    ghost.x = player.x - ghostGap;
+    ghost.y = groundY - 72 + Math.sin(elapsed * 4.5) * 8;
+
+    if (ghostGap < 30) {
+      ghostCatchTimer += dt;
+      shake = Math.max(shake, 3);
+      if (ghostCatchTimer > 0.65) endGame();
+    } else {
+      ghostCatchTimer = 0;
+    }
+
+    for (const t of trees) {
+      t.x -= scrollSpeed * dt * (t.layer === 0 ? 0.18 : 0.34);
+      if (t.x + t.width < -20) {
+        t.x = W + Math.random() * 180;
+        t.height = 90 + Math.random() * H * 0.45;
+        t.width = 28 + Math.random() * 55;
+      }
+    }
+    for (const f of fog) {
+      f.x -= f.speed * dt + scrollSpeed * dt * 0.06;
+      if (f.x + f.w < 0) {
+        f.x = W + Math.random() * 100;
+        f.y = H * (0.42 + Math.random() * 0.42);
+      }
+    }
+    for (const p of particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 280 * dt;
+      p.life -= dt;
+    }
+    particles = particles.filter(p => p.life > 0);
+
+    timeEl.textContent = elapsed.toFixed(1) + "s";
+    distanceEl.textContent = Math.floor(distance) + "m";
+    bestEl.textContent = Math.floor(best) + "m";
+    statusEl.textContent = ghostGap < 65 ? "IT IS RIGHT BEHIND YOU" : "KEEP RUNNING";
   }
 
   function endGame() {
     if (state !== "playing") return;
     state = "over";
-    shake = 22;
-    stopAudio();
-    hud.classList.add("hidden");
-    document.getElementById("result").innerHTML =
-      `Survived: <strong>${elapsed.toFixed(1)} seconds</strong><br>` +
-      `Distance: <strong>${Math.floor(distance)} metres</strong>`;
+    shake = 18;
+    sound(42, 0.8, "sawtooth", 0.08);
+    best = Math.max(best, distance);
+    localStorage.setItem("hauntedForestBest", String(best));
+    finalTimeEl.textContent = elapsed.toFixed(1) + "s";
+    finalDistanceEl.textContent = Math.floor(distance) + "m";
+    bestEl.textContent = Math.floor(best) + "m";
     gameOverScreen.classList.remove("hidden");
   }
 
-  function spawnObstacle() {
-    const type = Math.random() < .5 ? "log" : "rock";
-    const x = rand(W * .28, W * .72);
-    obstacles.push({
-      type, x, y: -50, w: type === "log" ? rand(70, 115) : rand(35, 55),
-      h: type === "log" ? 24 : rand(30, 48), passed: false
-    });
+  function drawSky() {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#050711");
+    grad.addColorStop(0.55, "#101522");
+    grad.addColorStop(1, "#1a171d");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Stars
+    for (let i = 0; i < 70; i++) {
+      const x = (i * 137.5) % W;
+      const y = (i * 53.7) % (H * 0.52);
+      ctx.fillStyle = `rgba(190,200,220,${0.12 + (i % 4) * 0.06})`;
+      ctx.fillRect(x, y, 1.5, 1.5);
+    }
+
+    const mx = W * 0.82 - moonX * 0.12;
+    const my = H * 0.19;
+    const moonGlow = ctx.createRadialGradient(mx, my, 10, mx, my, 110);
+    moonGlow.addColorStop(0, "#bd263b55");
+    moonGlow.addColorStop(1, "#8b142000");
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(mx - 120, my - 120, 240, 240);
+
+    ctx.fillStyle = "#a92337";
+    ctx.beginPath();
+    ctx.arc(mx, my, Math.min(48, H * 0.09), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#d64b58";
+    ctx.beginPath();
+    ctx.arc(mx - 10, my - 10, Math.min(35, H * 0.065), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#7c1728";
+    ctx.beginPath();
+    ctx.arc(mx + 15, my + 13, 8, 0, Math.PI * 2);
+    ctx.arc(mx - 18, my + 5, 5, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  function update(dt) {
-    elapsed += dt;
-    const difficulty = Math.min(elapsed / 100, 1.6);
-    worldSpeed = 175 + difficulty * 75;
-    distance += worldSpeed * dt * .12;
+  function drawTree(t) {
+    const base = groundY + 3;
+    const x = t.x;
+    const h = t.height;
+    const w = t.width;
+    ctx.fillStyle = t.layer === 0 ? "#080b11" : "#0b1018";
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.45, base);
+    ctx.lineTo(x + w * 0.5, base - h);
+    ctx.lineTo(x + w * 0.7, base - h * 0.58);
+    ctx.lineTo(x + w * 0.55, base - h * 0.62);
+    ctx.lineTo(x + w, base - h * 0.28);
+    ctx.lineTo(x + w * 0.66, base - h * 0.34);
+    ctx.lineTo(x + w * 0.78, base - h * 0.05);
+    ctx.lineTo(x + w * 0.45, base);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(x + w * 0.42, base - h * 0.48, w * 0.18, h * 0.48);
+  }
 
-    const up = keys.has("ArrowUp") || keys.has("w");
-    const down = keys.has("ArrowDown") || keys.has("s");
-    const left = keys.has("ArrowLeft") || keys.has("a");
-    const right = keys.has("ArrowRight") || keys.has("d");
-    const moving = up || down || left || right;
+  function drawForest() {
+    trees.filter(t => t.layer === 0).forEach(drawTree);
+    trees.filter(t => t.layer === 1).forEach(drawTree);
 
-    const targetVx = (right ? 1 : 0) - (left ? 1 : 0);
-    const targetVy = (down ? 1 : 0) - (up ? 1 : 0);
-    player.vx += (targetVx * 260 - player.vx) * Math.min(1, dt * 8);
-    player.vy += (targetVy * 210 - player.vy) * Math.min(1, dt * 8);
-    player.x += player.vx * dt;
-    player.y += player.vy * dt;
-    player.x = Math.max(W * .12, Math.min(W * .88, player.x));
-    player.y = Math.max(H * .36, Math.min(H * .84, player.y));
+    // Ground and uneven forest floor
+    ctx.fillStyle = "#090c12";
+    ctx.fillRect(0, groundY, W, H - groundY);
+    ctx.strokeStyle = "#35313a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY + 1);
+    ctx.lineTo(W, groundY + 1);
+    ctx.stroke();
 
-    player.runTime += dt * (moving ? 12 : 5);
-    if (!moving) ghostGap -= dt * (90 + difficulty * 55);
-    else ghostGap += dt * (14 + (up ? 28 : 0) - (down ? 20 : 0));
-    ghostGap = Math.max(0, Math.min(350, ghostGap));
-
-    if (keys.has(" ") && player.jump <= 0) {
-      player.jump = 1;
-      player.jumpV = 470;
-      playTone(420, .08, "triangle");
+    for (let i = 0; i < 40; i++) {
+      const x = ((i * 97 - distance * 13) % (W + 30) + W + 30) % (W + 30);
+      ctx.strokeStyle = i % 3 ? "#171b22" : "#29202a";
+      ctx.beginPath();
+      ctx.moveTo(x, groundY + 10);
+      ctx.lineTo(x - 12, groundY + 17);
+      ctx.lineTo(x + 5, groundY + 22);
+      ctx.stroke();
     }
-    if (player.jump > 0) {
-      player.jumpV -= 1050 * dt;
-      player.jump += player.jumpV * dt;
-      if (player.jump <= 0) { player.jump = 0; player.jumpV = 0; }
-    }
 
-    spawnDistance += worldSpeed * dt;
-    obstacleDistance += worldSpeed * dt;
-    if (obstacleDistance > Math.max(430, 700 - difficulty * 100)) {
-      obstacleDistance = 0;
-      spawnObstacle();
-    }
-
-    for (const o of obstacles) {
-      o.y += worldSpeed * dt;
-      const px = player.x, py = player.y - player.jump * .45;
-      const hit = Math.abs(px - o.x) < o.w * .48 + 13 &&
-                  Math.abs(py - o.y) < o.h * .5 + 15;
-      if (hit && player.jump < 25) {
-        player.hitFlash = .25;
-        ghostGap -= 100 * dt;
-      }
-      if (!o.passed && o.y > player.y + 40) {
-        o.passed = true;
-        ghostGap += 18;
-      }
-    }
-    obstacles = obstacles.filter(o => o.y < H + 100);
-
-    for (const t of trees) {
-      t.y += worldSpeed * dt * (.45 + t.layer * .7);
-      if (t.y > H + 100) { t.y = -rand(30, 300); t.x = rand(.02, .42); t.size = rand(.45, 1.5); }
-    }
+    // Fog layers
     for (const f of fog) {
-      f.x += f.v * dt;
-      if (f.x > W + f.r) f.x = -f.r;
+      const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.w);
+      g.addColorStop(0, `rgba(130,145,160,${f.alpha})`);
+      g.addColorStop(1, "rgba(100,110,130,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(f.x - f.w, f.y - f.h, f.w * 2, f.h * 2);
     }
+  }
 
-    ghost.x += (player.x - ghost.x) * Math.min(1, dt * 1.7);
-    ghost.y = player.y + ghostGap;
-    ghost.wobble += dt * 3;
-    if (Math.random() < .5) {
-      ghost.particles.push({ x: ghost.x + rand(-25, 25), y: ghost.y + rand(0, 30), life: rand(.3, .9), r: rand(2, 7) });
+  function drawObstacle(o) {
+    ctx.save();
+    if (o.type === "rock") {
+      ctx.fillStyle = "#333640";
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y);
+      ctx.lineTo(o.x + 7, o.y - o.h * 0.7);
+      ctx.lineTo(o.x + o.w * 0.55, o.y - o.h);
+      ctx.lineTo(o.x + o.w, o.y - o.h * 0.55);
+      ctx.lineTo(o.x + o.w - 3, o.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#555966";
+      ctx.stroke();
+    } else if (o.type === "log") {
+      ctx.fillStyle = "#30231f";
+      ctx.fillRect(o.x, o.y - o.h, o.w, o.h);
+      ctx.fillStyle = "#4a332b";
+      ctx.beginPath();
+      ctx.ellipse(o.x + o.w, o.y - o.h / 2, 9, o.h / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#604238";
+      ctx.beginPath();
+      ctx.ellipse(o.x + o.w, o.y - o.h / 2, 5, o.h / 3, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = "#40323a";
+      ctx.lineWidth = 7;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y);
+      ctx.lineTo(o.x + 15, o.y - 16);
+      ctx.lineTo(o.x + 25, o.y);
+      ctx.lineTo(o.x + 39, o.y - 20);
+      ctx.lineTo(o.x + o.w, o.y - 2);
+      ctx.stroke();
     }
-    for (const p of ghost.particles) { p.y += 25 * dt; p.life -= dt; }
-    ghost.particles = ghost.particles.filter(p => p.life > 0);
+    ctx.restore();
+  }
 
-    player.hitFlash = Math.max(0, player.hitFlash - dt);
-    shake = Math.max(0, shake - dt * 20);
+  function drawBoy() {
+    const x = player.x;
+    const y = player.y;
+    const crouch = player.crouching;
+    const run = Math.sin(player.runFrame * 2.4);
+    const leg = player.onGround ? run * 12 : -5;
+    const arm = player.onGround ? -run * 10 : 8;
 
-    if (ghostGap < 25) endGame();
+    ctx.save();
+    ctx.translate(x, y);
+    if (hitCooldown > 0 && Math.floor(hitCooldown * 18) % 2 === 0) ctx.globalAlpha = 0.55;
 
-    timeEl.textContent = elapsed.toFixed(1) + "s";
-    distanceEl.textContent = Math.floor(distance) + "m";
-    gapEl.textContent = Math.max(0, Math.floor(ghostGap)) + "m";
+    // Shadow
+    ctx.fillStyle = "#0008";
+    ctx.beginPath();
+    ctx.ellipse(19, player.h + 2, 23, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legs
+    ctx.strokeStyle = "#151923";
+    ctx.lineWidth = crouch ? 8 : 9;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(17, crouch ? 29 : 43);
+    ctx.lineTo(12 + leg, crouch ? 40 : 61);
+    ctx.moveTo(23, crouch ? 29 : 43);
+    ctx.lineTo(28 - leg, crouch ? 40 : 61);
+    ctx.stroke();
+
+    // Shoes
+    ctx.strokeStyle = "#080a0e";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(12 + leg, crouch ? 40 : 61);
+    ctx.lineTo(5 + leg, crouch ? 41 : 64);
+    ctx.moveTo(28 - leg, crouch ? 40 : 61);
+    ctx.lineTo(35 - leg, crouch ? 41 : 64);
+    ctx.stroke();
+
+    // Body and arms
+    ctx.fillStyle = "#252d39";
+    ctx.beginPath();
+    ctx.roundRect(9, crouch ? 17 : 22, 22, crouch ? 20 : 27, 5);
+    ctx.fill();
+    ctx.strokeStyle = "#202631";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(12, crouch ? 23 : 28);
+    ctx.lineTo(6 + arm, crouch ? 33 : 42);
+    ctx.moveTo(29, crouch ? 23 : 28);
+    ctx.lineTo(35 - arm, crouch ? 33 : 42);
+    ctx.stroke();
+
+    // Head, hair, frightened face
+    ctx.fillStyle = "#c49a7e";
+    ctx.beginPath();
+    ctx.arc(20, crouch ? 12 : 13, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#17151a";
+    ctx.beginPath();
+    ctx.arc(19, crouch ? 7 : 8, 11, Math.PI, Math.PI * 2);
+    ctx.lineTo(30, 12);
+    ctx.lineTo(25, 7);
+    ctx.lineTo(18, 10);
+    ctx.lineTo(11, 7);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#f0e8e5";
+    ctx.beginPath();
+    ctx.ellipse(24, crouch ? 12 : 13, 2.3, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#25131a";
+    ctx.beginPath();
+    ctx.arc(25, crouch ? 12 : 13, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#6b2631";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(24, crouch ? 18 : 19, 3, 0, Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGhost() {
+    const x = ghost.x;
+    const y = ghost.y;
+    const wob = Math.sin(elapsed * 7) * 5;
+    ctx.save();
+    ctx.translate(x, y + wob);
+
+    const glow = ctx.createRadialGradient(24, 35, 3, 24, 35, 60);
+    glow.addColorStop(0, "#dce8f4aa");
+    glow.addColorStop(1, "#a7c4e000");
+    ctx.fillStyle = glow;
+    ctx.fillRect(-35, -20, 120, 120);
+
+    ctx.fillStyle = "#b9c9d6";
+    ctx.beginPath();
+    ctx.moveTo(3, 68);
+    ctx.bezierCurveTo(-3, 45, 1, 9, 25, 4);
+    ctx.bezierCurveTo(50, 0, 56, 28, 52, 51);
+    ctx.lineTo(61, 68);
+    ctx.lineTo(48, 61);
+    ctx.lineTo(38, 70);
+    ctx.lineTo(27, 62);
+    ctx.lineTo(15, 70);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#11131a";
+    ctx.beginPath();
+    ctx.ellipse(18, 30, 5, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(39, 30, 5, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f1a4ad";
+    ctx.shadowColor = "#ed344f";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(18, 30, 2.5, 0, Math.PI * 2);
+    ctx.arc(39, 30, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Ghost mist trail
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = `rgba(180,200,220,${0.06 + i * 0.012})`;
+      ctx.beginPath();
+      ctx.ellipse(-8 - i * 13, 54 + Math.sin(elapsed * 3 + i) * 5, 20, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawVignette() {
+    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, Math.max(W, H) * 0.72);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(1, "rgba(0,0,0,0.72)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
   }
 
   function draw() {
     ctx.save();
-    if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+    if (shake > 0) {
+      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      shake *= 0.88;
+      if (shake < 0.2) shake = 0;
+    }
     drawSky();
     drawForest();
-    drawPath();
-    drawObstacles();
+    obstacles.forEach(drawObstacle);
     drawGhost();
-    drawPlayer();
-    drawAtmosphere();
-    ctx.restore();
-    if (state === "over") {
-      ctx.fillStyle = "#39071322";
+    drawBoy();
+    drawParticles();
+    drawVignette();
+
+    if (state === "playing" && ghostGap < 65) {
+      ctx.fillStyle = `rgba(130,0,20,${(65 - ghostGap) / 300})`;
       ctx.fillRect(0, 0, W, H);
     }
-  }
-
-  function drawSky() {
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#03060e");
-    g.addColorStop(.55, "#101a27");
-    g.addColorStop(1, "#080d13");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-
-    // Moon drifts slowly across the upper-right sky.
-    const moonX = W * (.78 + .06 * Math.sin(elapsed * .025));
-    const moonY = H * .16;
-    const glow = ctx.createRadialGradient(moonX, moonY, 5, moonX, moonY, H * .19);
-    glow.addColorStop(0, "#dbe7f455"); glow.addColorStop(1, "#b7cce000");
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#d7e0e6"; ctx.beginPath(); ctx.arc(moonX, moonY, Math.min(W, H) * .055, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#aab9c6"; ctx.globalAlpha = .22;
-    ctx.beginPath(); ctx.arc(moonX - 10, moonY - 5, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(moonX + 12, moonY + 10, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
-  function drawTree(x, y, size, side, alpha = 1) {
-    const scale = size * (0.4 + Math.max(0, y / H) * 1.25);
-    const trunkH = 90 * scale, trunkW = 18 * scale;
-    ctx.save(); ctx.globalAlpha = alpha;
-    ctx.fillStyle = "#080d12";
-    ctx.beginPath();
-    ctx.moveTo(x - trunkW / 2, y); ctx.lineTo(x + trunkW / 2, y);
-    ctx.lineTo(x + trunkW * .35, y - trunkH); ctx.lineTo(x - trunkW * .2, y - trunkH);
-    ctx.closePath(); ctx.fill();
-
-    for (let i = 0; i < 3; i++) {
-      const yy = y - trunkH * (.35 + i * .22);
-      const width = trunkH * (.48 - i * .06);
-      ctx.fillStyle = i === 1 ? "#0b151b" : "#091117";
-      ctx.beginPath();
-      ctx.moveTo(x, yy - trunkH * .65);
-      ctx.lineTo(x - width, yy + trunkH * .2);
-      ctx.lineTo(x + width, yy + trunkH * .2);
-      ctx.closePath(); ctx.fill();
-    }
     ctx.restore();
-  }
-
-  function drawForest() {
-    // Distant silhouettes.
-    for (let i = 0; i < 24; i++) {
-      const x = (i / 23) * W;
-      drawTree(x, H * .53 + Math.sin(i * 2) * 25, .55, i % 2 ? 1 : -1, .45);
-    }
-    trees.sort((a, b) => a.y - b.y);
-    for (const t of trees) {
-      const x = t.side < 0 ? t.x * W : W - t.x * W;
-      drawTree(x, t.y, t.size, t.side, .9);
-    }
-  }
-
-  function drawPath() {
-    const horizon = H * .35;
-    ctx.fillStyle = "#0b1117";
-    ctx.beginPath();
-    ctx.moveTo(W * .44, horizon); ctx.lineTo(W * .56, horizon);
-    ctx.lineTo(W * 1.2, H); ctx.lineTo(-W * .2, H);
-    ctx.closePath(); ctx.fill();
-
-    // Faint track lines and moving ground streaks.
-    ctx.strokeStyle = "#34414c55"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(W * .44, horizon); ctx.lineTo(-W * .1, H); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(W * .56, horizon); ctx.lineTo(W * 1.1, H); ctx.stroke();
-    for (let i = 0; i < 15; i++) {
-      const p = ((i / 15 + (elapsed * .35) % 1) % 1);
-      const y = horizon + p * (H - horizon);
-      const width = p * W * .5;
-      ctx.strokeStyle = `rgba(110,130,145,${.02 + p * .08})`;
-      ctx.beginPath(); ctx.moveTo(W / 2 - width, y); ctx.lineTo(W / 2 + width, y); ctx.stroke();
-    }
-  }
-
-  function drawObstacles() {
-    for (const o of obstacles) {
-      ctx.save(); ctx.translate(o.x, o.y);
-      if (o.type === "log") {
-        ctx.fillStyle = "#241b1a"; ctx.strokeStyle = "#49302a"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.roundRect(-o.w / 2, -o.h / 2, o.w, o.h, 10); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#6c4938"; ctx.beginPath(); ctx.ellipse(-o.w / 2 + 6, 0, 7, o.h / 2 - 2, 0, 0, Math.PI * 2); ctx.fill();
-      } else {
-        ctx.fillStyle = "#202a30"; ctx.strokeStyle = "#3a4850"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-o.w / 2, o.h / 2); ctx.lineTo(-o.w * .35, -o.h * .3);
-        ctx.lineTo(0, -o.h / 2); ctx.lineTo(o.w * .45, -o.h * .1); ctx.lineTo(o.w / 2, o.h / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-      }
-      ctx.restore();
-    }
-  }
-
-  function drawGhost() {
-    const x = ghost.x, y = ghost.y + Math.sin(ghost.wobble) * 7;
-    for (const p of ghost.particles) {
-      ctx.globalAlpha = Math.max(0, p.life) * .2;
-      ctx.fillStyle = "#b9d9e8";
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    const glow = ctx.createRadialGradient(x, y, 5, x, y, 95);
-    glow.addColorStop(0, "#a8d8ed55"); glow.addColorStop(1, "#a8d8ed00");
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, 95, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = "#b8c9d4";
-    ctx.beginPath();
-    ctx.moveTo(x - 34, y + 45);
-    ctx.quadraticCurveTo(x - 45, y + 4, x - 24, y - 28);
-    ctx.quadraticCurveTo(x, y - 57, x + 24, y - 28);
-    ctx.quadraticCurveTo(x + 45, y + 4, x + 34, y + 45);
-    ctx.lineTo(x + 19, y + 32); ctx.lineTo(x + 6, y + 48);
-    ctx.lineTo(x - 8, y + 32); ctx.lineTo(x - 22, y + 46);
-    ctx.closePath(); ctx.fill();
-
-    ctx.fillStyle = "#111923";
-    ctx.beginPath(); ctx.ellipse(x - 12, y - 12, 5, 9, -.2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(x + 12, y - 12, 5, 9, .2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#e6f8ff";
-    ctx.beginPath(); ctx.arc(x - 12, y - 13, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(x + 12, y - 13, 2, 0, Math.PI * 2); ctx.fill();
-  }
-
-  function drawPlayer() {
-    const x = player.x, y = player.y - player.jump * .45;
-    const bob = Math.sin(player.runTime) * 3;
-    ctx.save(); ctx.translate(x, y + bob);
-    if (player.hitFlash > 0) ctx.globalAlpha = .5 + Math.sin(elapsed * 50) * .4;
-
-    // Shadow and jump silhouette.
-    ctx.fillStyle = "#0009"; ctx.beginPath();
-    ctx.ellipse(0, 22 + player.jump * .35, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Legs animate in opposite directions.
-    const leg = Math.sin(player.runTime) * 10;
-    ctx.strokeStyle = "#101722"; ctx.lineWidth = 9; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(-5, 10); ctx.lineTo(-8 + leg, 27); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(5, 10); ctx.lineTo(8 - leg, 27); ctx.stroke();
-
-    // Jacket/body.
-    ctx.fillStyle = "#26394b";
-    ctx.beginPath(); ctx.roundRect(-12, -10, 24, 26, 7); ctx.fill();
-    ctx.fillStyle = "#a4b2bd";
-    ctx.beginPath(); ctx.arc(0, -20, 12, 0, Math.PI * 2); ctx.fill();
-
-    // Hair, frightened eyes, mouth.
-    ctx.fillStyle = "#17202a";
-    ctx.beginPath(); ctx.arc(0, -24, 12, Math.PI, Math.PI * 2); ctx.fill();
-    ctx.fillRect(-11, -25, 22, 5);
-    ctx.fillStyle = "#10151c";
-    ctx.beginPath(); ctx.arc(-4, -20, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(4, -20, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#4b1d26"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(0, -13, 3, 0, Math.PI); ctx.stroke();
-
-    // Arms swing.
-    ctx.strokeStyle = "#26394b"; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.moveTo(-10, -5); ctx.lineTo(-18 - leg * .4, 6); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(10, -5); ctx.lineTo(18 + leg * .4, 6); ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawAtmosphere() {
-    // Drifting fog banks.
-    for (const f of fog) {
-      const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-      grad.addColorStop(0, `rgba(155,174,190,${f.a})`);
-      grad.addColorStop(1, "rgba(155,174,190,0)");
-      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Floating motes.
-    for (let i = 0; i < 35; i++) {
-      const x = (i * 97 + elapsed * (8 + i % 5)) % W;
-      const y = (i * 173 + elapsed * (12 + i % 7)) % H;
-      ctx.fillStyle = i % 6 === 0 ? "#b6c7d955" : "#7f99a533";
-      ctx.fillRect(x, y, 2, 2);
-    }
-
-    // Dark vignette.
-    const vignette = ctx.createRadialGradient(W / 2, H / 2, H * .15, W / 2, H / 2, W * .72);
-    vignette.addColorStop(0, "#00000000");
-    vignette.addColorStop(1, "#00050be0");
-    ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
   }
 
   function loop(now) {
-    if (state !== "playing") { draw(); return; }
-    const dt = Math.min((now - lastTime) / 1000, .04);
+    const dt = Math.min(0.035, (now - lastTime) / 1000 || 0);
     lastTime = now;
     update(dt);
     draw();
-    if (state === "playing") requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
   }
 
-  function keyName(e) {
-    if (e.code === "Space") return " ";
-    return e.key;
-  }
-  window.addEventListener("keydown", e => {
-    const k = keyName(e);
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(k)) e.preventDefault();
-    keys.add(k);
-    if (k === " " && state === "playing") e.preventDefault();
-  });
-  window.addEventListener("keyup", e => keys.delete(keyName(e)));
-  window.addEventListener("blur", () => keys.clear());
-
-  function startAudio() {
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      if (windNode) return;
-      windNode = audioCtx.createOscillator();
-      windGain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "lowpass"; filter.frequency.value = 240;
-      windNode.type = "sawtooth"; windNode.frequency.value = 48;
-      windGain.gain.value = .025;
-      windNode.connect(filter); filter.connect(windGain); windGain.connect(audioCtx.destination);
-      windNode.start();
-    } catch (_) { /* Audio is optional; gameplay still works. */ }
-  }
-  function stopAudio() {
-    if (windNode) {
-      try { windNode.stop(); windNode.disconnect(); windGain.disconnect(); } catch (_) {}
-      windNode = windGain = null;
+  function handleKeyDown(e) {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
+      e.preventDefault();
     }
+    keys[e.key] = true;
+    if ((e.key === "ArrowUp" || e.key === " ") && !e.repeat) jump();
   }
-  function playTone(freq, duration, type = "sine") {
-    if (!soundOn || !audioCtx) return;
-    try {
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = type; osc.frequency.value = freq;
-      gain.gain.setValueAtTime(.07, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + duration);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + duration);
-    } catch (_) {}
-  }
+  function handleKeyUp(e) { keys[e.key] = false; }
 
-  soundBtn.addEventListener("click", () => {
-    soundOn = !soundOn;
-    soundBtn.textContent = "Sound: " + (soundOn ? "On" : "Off");
-    if (soundOn && state === "playing") startAudio();
-    else stopAudio();
+  window.addEventListener("keydown", handleKeyDown, { passive: false });
+  window.addEventListener("keyup", handleKeyUp);
+  window.addEventListener("blur", () => { keys = Object.create(null); });
+
+  document.getElementById("startButton").addEventListener("click", resetGame);
+  document.getElementById("restartButton").addEventListener("click", resetGame);
+  muteButton.addEventListener("click", () => {
+    muted = !muted;
+    muteButton.textContent = muted ? "SOUND: OFF" : "SOUND: ON";
+    if (!muted) startAudio();
   });
-  document.getElementById("startBtn").addEventListener("click", startGame);
-  document.getElementById("againBtn").addEventListener("click", startGame);
 
-  // Initial title-screen forest ambience.
+  // Avoid unsupported roundRect on older browsers.
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+      this.beginPath();
+      this.moveTo(x + r, y);
+      this.arcTo(x + w, y, x + w, y + h, r);
+      this.arcTo(x + w, y + h, x, y + h, r);
+      this.arcTo(x, y + h, x, y, r);
+      this.arcTo(x, y, x + w, y, r);
+      this.closePath();
+      return this;
+    };
+  }
+
+  bestEl.textContent = Math.floor(best) + "m";
   resize();
-  seedForest();
-  draw();
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
